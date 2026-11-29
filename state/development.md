@@ -2,7 +2,19 @@
 
 Updated November 29, 2026. Target branch `main`. Work proceeds on `dev/pace-v0.1-foundation-20261109` in [draft PR #1](https://github.com/drtforshortaol/drtforshortaol-PACE/pull/1). PASS is on for the approved development scope. Owner release authorization is pending.
 
-The expanded-scope estimate moved from **about 60% to about 65%** after the unattended worker pilot produced a scoped commit and the controller accepted it. Milestone acceptance gates below have no numerical weights yet.
+## Current checkpoint
+
+**M8 · Autonomous execution.** The one-time unattended worker result was accepted
+and reverified by the hosted controller. The queue now waits for all declared
+prerequisites to complete with evidence. Next, verify repeatable dispatch from
+the approved queue and progression after worker acceptance using the existing
+PASS boundaries.
+
+**Reconciled operational progress · about 65%.** Seven of the ten milestone
+checkpoints have landed at their documented scope. M6 and M8 are partial,
+and M9 is pending. The estimate remains near 65% because PACE-EE adds core
+verification and resumption work alongside the M8 improvements. Section weights
+are still undefined. Group C is a post-operational backlog.
 
 | Milestone | Acceptance gate | Status |
 | --- | --- | --- |
@@ -14,8 +26,45 @@ The expanded-scope estimate moved from **about 60% to about 65%** after the unat
 | M5 — RDE and AGE | Validate research exchange and evidence tracking, ownership, and dependency boundaries. | Complete for the current controller. Hierarchical ownership, scoped worker grants, and durable RDE review and correction history passed hosted validation. |
 | M6 — Building Blocks | Verify registry authority and implement discovery, registration, compatibility, and dependency tracking. | In progress. The [provisional PACE registry](../building-blocks/registry.json) supports discovery, registration, exact compatibility targets, and dependency checks. Registry authority and approval remain open. |
 | M7 — Worker coordination | Execute independent worker contracts on isolated branches and validate integration. | Complete for operator-launched workers. Both pilot results passed scope and integration checks, with durable acceptance records. |
-| M8 — Autonomous execution | Verify approved event-driven or scheduled execution, cost controls, and persistent progress between sessions. | In progress. Development-branch pushes run the deterministic controller. A one-time unattended Work run produced a scoped commit that the controller verified, integrated, and accepted. Recurring dispatch and automatic advancement remain open. |
-| M9 — Pilot and release | Validate both pilot assignments and recovery, obtain release approval, verify deployment, and archive it. | Pending. |
+| M8 — Autonomous execution | Verify approved event-driven or scheduled execution, cost controls, and persistent progress between sessions. | In progress. Development-branch pushes run the deterministic controller. The one-time unattended pilot and dependency-aware assignment are verified. Recurring dispatch and automatic acceptance-to-assignment progression remain open. |
+| M9 — Pilot and release | Validate pilot behavior and recovery, verify the authorized review deployment, obtain release approval, and archive it. | Pending. Dining has a reproducible guest/offline test blocker. Voice Perio Charting is a candidate for reusable simulated QA. |
+
+## PACE-EE v1.0 roadmap
+
+Group A operating protocols are adopted in the [specification](../docs/specification.md).
+The [reconciliation](../docs/amendments.md#pace-ee-v10-reconciliation) records baseline
+capabilities and command compatibility. Reuse the existing GitHub records and
+test workflows for Group B.
+
+| Capability | Milestone and verification |
+| --- | --- |
+| B1 Reusable tests | M8 preserves Python, simulated input, and hosted regression checks. M9 adds release and deployment verification. Evaluate Vitest or Playwright when the candidate app's existing stack and risk justify them. |
+| B2 Project state | M8 verifies task dependencies and progression in the existing queue. Hosted acceptance-to-assignment replay remains open. M9 verifies release checkpoints and archive recovery. |
+| B3 Context retrieval | M8 applies targeted resumption from the current checkpoint, relevant task and accepted decisions. Evaluate a task-specific retrieval view only if repeated reconstruction remains measurable. |
+| B4 PASS commands | M8 preserves existing continue, pause, and status behavior, and evaluates new intents against executor limits. M9 evaluates the release intent against authorized release gates. |
+| B5 Codex evaluation | M8 uses the observed Codex development and Work executions to evaluate capability, permissions, and resource requirements. Keep Python, Git, and hosted verification available independently. |
+| B6 Efficiency indicators | Start with observable owner interventions, repeated research and defects, regressions and rework, milestone and handoff outcomes, measured test coverage, and corrected completion claims. Record only evidence available in current GitHub records. |
+
+### Voice Perio Charting candidate
+
+Identify the authorized app revision and approved behavior before selecting
+a test harness. Start with synthetic input for continuous dictation,
+automatic sextant advancement, period and dot interpretation, contextual number
+recognition, and simulated microphone interruption alerts. Exercise unavailable
+teeth, undo and correction, clear sextant, clear chart, and approved behavior
+that should survive changes. Record browser, actual microphone, clinical, and
+Eaglesoft evidence as distinct checks. Use essential owner testing after
+simulated checks have isolated the remaining question.
+
+### Post-operational backlog
+
+- PACE Control Center and centralized application portfolio management.
+- Advanced automated resource allocation and automatic model selection where supported.
+- Cross-project knowledge sharing and advanced efficiency analytics.
+- External AI infrastructure and services.
+
+Revisit a deferred capability when it is essential to operational completion
+or its expected benefit justifies implementation and maintenance costs.
 
 ## Validation evidence and resumption
 
@@ -118,3 +167,23 @@ results from their pinned Git commits. All 54 local tests passed.
 
 The one-time run is complete. Recurring dispatch from the queue and automatic
 advancement after worker completion still require an end-to-end test.
+
+### Dependency-aware assignment
+
+The previous controller assigned a synthetic dependent even when its declared
+prerequisite had failed. It checked readiness, worker scope and interruption
+state without reading the task dependency graph. The corrected controller
+validates the graph, waits for every prerequisite to complete with evidence,
+and leaves independent work eligible. Task records without dependencies still
+work. Local regression checks exercise failure, invalid graphs, acceptance
+evidence, the GitHub runner's planning path, and worker contract issuance.
+The Controller reverified all three existing worker receipts from pinned
+Git commits against the updated code.
+
+All 60 tests and controller validation passed locally. An isolated synthetic
+CLI exercise used a scoped Git integration and recorded acceptance before the
+runner proposed the dependent task. Replaying acceptance preserved the task
+snapshot, repeated planning produced the same receipt, and the dependent
+assignment persisted after PASS resumed. The tracked queue holds three
+completed tasks. The hosted controller still produces a planning receipt,
+and the recurring worker dispatch remains to be verified.

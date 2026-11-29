@@ -1,11 +1,11 @@
 # PACE
 
-Project Automation & Coordination Engine coordinates research, architecture, implementation, testing, and releases. The v0.1 controller assigns scoped tasks, persists JSON state, checks ownership and overlap, and records task outcomes with evidence. Its two worker assignments are simulated.
+Project Automation & Coordination Engine coordinates research, architecture, implementation, testing, and releases. The v0.1 controller assigns scoped tasks, persists JSON state, checks ownership and overlap, and records task outcomes with evidence. The development branch includes accepted results from isolated workers and a one-time background pilot.
 
 - [Master specification and PASS charter](docs/specification.md)
 - [Amendment history](docs/amendments.md)
 - [Lessons register](docs/lessons.md)
-- [Development state and next action](state/development.md)
+- [Current checkpoint and next action](state/development.md#current-checkpoint)
 
 Run validation from the repository root with Python 3.12.
 
@@ -20,6 +20,11 @@ Use `--state-dir PATH` with a directory containing its own `tasks.json`
 to test a lifecycle without editing the pilot assignments. The `cycle`
 command assigns ready tasks. Record a reviewed outcome with
 `complete --task ID --evidence REFERENCE` or `fail --task ID --evidence REFERENCE`.
+
+A task may list prerequisite task IDs in `depends_on`. The Controller assigns
+it only after every prerequisite is complete with recorded evidence. A failed
+or unfinished prerequisite keeps that task waiting while other eligible work can
+continue. Existing task records may omit `depends_on`.
 
 `tasks.json` is the current snapshot. `reports.json` holds the last saved
 cycle report. Use `summary` to read current counts from the task snapshot.
@@ -40,7 +45,7 @@ establishes the factual validity of the evidence.
 
 AGE checks declared module dependencies and hierarchical ownership. The
 controller grants assignments only when the worker, module, and path match the
-configured scope. The two pilot assignments are still simulated.
+configured scope. The [development record](state/development.md#m7-worker-evidence) links the accepted pilot work.
 
 Record a review or correction from a JSON event file with the following command.
 
@@ -92,7 +97,7 @@ development branch. Accept requires the same worker content in that
 integration commit and a reference for every required check. It records the
 branch, commit, check references, and completion in the task snapshot.
 Use a local tracking branch when verifying a worker branch fetched from GitHub.
-Worker launch and Git integration are explicit operator steps.
+The Controller records integration and acceptance.
 
 ## Development-branch controller runs
 
