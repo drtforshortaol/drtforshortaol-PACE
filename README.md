@@ -12,5 +12,15 @@ Run validation from the repository root with Python 3.12.
 ```sh
 python -m unittest discover -s tests -v
 python -m pace.controller validate
+python -m pace.controller summary
 python -m pace.controller status
 ```
+
+Use `--state-dir PATH` with a directory containing its own `tasks.json`
+to test a lifecycle without editing the pilot assignments. The `cycle`
+command assigns ready tasks. Record a reviewed outcome with
+`complete --task ID --evidence REFERENCE` or `fail --task ID --evidence REFERENCE`.
+
+`tasks.json` is the current snapshot. `reports.json` holds the last saved
+cycle report. Use `summary` to read current counts from the task snapshot.
+A cycle can regenerate the report from current tasks after a failed report write.

@@ -18,7 +18,7 @@ Add a record at a milestone review, after a recurring failure, or when a workaro
 
 - Project and date — PACE, reviewed November 29, 2026.
 - Problem and root cause — GitHub Actions run 42671818214 failed before scheduling any job. The run annotation reports an internal GitHub server error. The underlying GitHub service cause is unknown.
-- Successful solution and unsuccessful approaches — The exact source revision passed all 15 unit tests and controller validation locally on Python 3.12. GitHub's job listing was empty. A fresh run of the unchanged workflow is the remote confirmation step.
+- Successful solution and unsuccessful approaches — The exact source revision passed all 15 unit tests and controller validation locally on Python 3.12. GitHub's job listing was empty. The unchanged workflow completed both verification steps in [fresh run 46294884944](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46294884944).
 - Applicable architecture and reuse — Tie validation evidence to its system and commit. Keep unit test output and hosted workflow results separately. No reusable component identified.
 - Recommended PACE improvement — Check for a scheduled job and read workflow annotations before changing application code for a failed CI status with no job logs.
 - Approval and implementation status — Evidence separation is adopted as a reporting rule. Startup diagnosis is recorded here for reuse.
