@@ -90,6 +90,50 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(report["planned_assignment_count"], 0)
         self.assertEqual(report["verified_receipt_count"], 0)
 
+    def test_plan_respects_prerequisites_and_does_not_edit_queue(self):
+        prerequisite, dependent = self.tasks[:2]
+        dependent["depends_on"] = [prerequisite["id"]]
+        for status, evidence, assignments in (
+            ("assigned", None, []),
+            ("failed", "synthetic failure", []),
+            ("completed", "synthetic acceptance", [{"id": dependent["id"], "worker": "B"}]),
+        ):
+            with self.subTest(prerequisite_status=status):
+                prerequisite.update(status=status, evidence=evidence)
+                snapshot = json.dumps(self.tasks).encode("utf-8")
+                self.snapshot.write_bytes(snapshot)
+                with patch.object(runner.workers, "verify_accepted_result", return_value={"task": "RECEIPT"}):
+                    report = runner.plan_run(self.root, self.state)
+                self.assertEqual(report["plan"]["assignments"], assignments)
+                self.assertEqual(report["verified_receipt_count"], 1)
+                self.assertEqual(self.snapshot.read_bytes(), snapshot)
+
+    def test_worker_cli_requires_completed_prerequisite_for_contract(self):
+        prerequisite, dependent = self.tasks[:2]
+        dependent.update(
+            status="assigned", worker="B", acceptance="Synthetic test plan", depends_on=[prerequisite["id"]],
+        )
+        command = [
+            sys.executable, "-m", "pace.workers", "--repo", str(self.root), "--state-dir", str(self.state),
+            "issue", "--task", dependent["id"], "--base", self.git("rev-parse", "HEAD"), "--check", "review",
+        ]
+        snapshot = json.dumps(self.tasks).encode("utf-8")
+        self.snapshot.write_bytes(snapshot)
+        rejected = subprocess.run(command, cwd=runner.ROOT, capture_output=True, text=True, timeout=20)
+        self.assertEqual(rejected.returncode, 2)
+        self.assertIn("task prerequisites must be completed", rejected.stderr)
+        self.assertEqual(self.snapshot.read_bytes(), snapshot)
+
+        prerequisite.update(status="completed", evidence="synthetic acceptance")
+        self.snapshot.write_text(json.dumps(self.tasks), encoding="utf-8")
+        issued = subprocess.run(command, cwd=runner.ROOT, capture_output=True, text=True, timeout=20)
+        self.assertEqual(issued.returncode, 0, issued.stderr)
+        contract = json.loads(issued.stdout)
+        self.assertEqual(contract["required_checks"], ["review"])
+        saved = json.loads(self.snapshot.read_text(encoding="utf-8"))[1]
+        self.assertEqual(saved["worker_contract"], contract)
+        self.assertEqual(saved["depends_on"], [prerequisite["id"]])
+
     def test_cli_writes_report_and_cannot_overwrite_queue(self):
         (self.state / "pass.json").write_text('{"enabled": false}', encoding="utf-8")
         generated = self.cli(self.output)

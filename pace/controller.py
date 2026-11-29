@@ -6,11 +6,11 @@ from contextlib import nullcontext
 from pathlib import Path
 
 if __package__:
-    from .age import validate_architecture, validate_scope, validate_task_scope
+    from .age import validate_architecture, validate_dependency_graph, validate_scope, validate_task_scope
     from .rde import current_status, record_review, validate_finding, validate_findings
     from .storage import load, task_lock, write_json
 else:
-    from age import validate_architecture, validate_scope, validate_task_scope
+    from age import validate_architecture, validate_dependency_graph, validate_scope, validate_task_scope
     from rde import current_status, record_review, validate_finding, validate_findings
     from storage import load, task_lock, write_json
 
@@ -61,11 +61,23 @@ def require(condition, message):
         raise AssertionError(message)
 
 
+def _completed_task_ids(tasks):
+    return {task["id"] for task in tasks if task["status"] == "completed"}
+
+
+def _prerequisites_completed(task, completed_ids):
+    return all(dependency in completed_ids for dependency in task.get("depends_on", ()))
+
+
 def validate(config, tasks):
     require(config["production_writes_allowed"] is False, "prototype allows development only")
     require(len({t["id"] for t in tasks}) == len(tasks), "duplicate IDs")
     ownership = load(ROOT / "config/ownership.json")
     validate_architecture(config["modules"], ownership)
+    validate_dependency_graph(
+        {task["id"]: task.get("depends_on", []) for task in tasks}, kind="task", names="task IDs",
+    )
+    completed_ids = _completed_task_ids(tasks)
     active = []
     for task in tasks:
         status, scope = task["status"], task["scope"]
@@ -83,7 +95,13 @@ def validate(config, tasks):
         blocked_on = task.get("blocked_on")
         require(blocked_on is None or blocked_on in INTERRUPTION_REASONS, "unknown interruption reason")
         if status == "completed":
-            require(task.get("evidence"), "completed tasks require evidence")
+            evidence = task.get("evidence")
+            require(isinstance(evidence, str) and evidence.strip(), "completed tasks require evidence")
+        if status in ("assigned", "completed"):
+            require(
+                _prerequisites_completed(task, completed_ids),
+                f"{task['id']}: task prerequisites must be completed",
+            )
         if status == "assigned":
             require(
                 all(not within(scope, other) and not within(other, scope) for other in active),
@@ -104,13 +122,15 @@ def cycle(config, tasks, *, enabled=True):
             "note": "PASS is off. Assignment suspended.",
         }
     occupied = {t["worker"] for t in tasks if t["status"] == "assigned"}
+    completed_ids = _completed_task_ids(tasks)
     for worker in config["workers"]:
         if worker in occupied:
             continue
         candidates = sorted(
             (
                 task for task in tasks
-                if task["status"] == "ready" and task["preferred_worker"] == worker and not task.get("blocked_on")
+                if task["status"] == "ready" and task["preferred_worker"] == worker
+                and not task.get("blocked_on") and _prerequisites_completed(task, completed_ids)
             ),
             key=lambda task: (-task["priority"], task["id"]),
         )
@@ -138,9 +158,9 @@ def transition(config, tasks, task_id, outcome, evidence):
         raise ValueError("task must be assigned")
     if outcome == "completed" and "worker_contract" in task:
         raise ValueError("worker contracts require acceptance through pace.workers")
+    validate(config, tasks)
     task["status"] = outcome
     task["evidence"] = evidence.strip()
-    validate(config, tasks)
     return {"id": task_id, "status": outcome, "evidence": task["evidence"]}
 
 

@@ -83,5 +83,73 @@ class ControllerTests(unittest.TestCase):
         self.tasks[0]["scope"] = "research-malicious/x"
         with self.assertRaises(AssertionError): validate(self.config, self.tasks)
 
+    def test_waiting_task_is_released_after_every_prerequisite_completes(self):
+        audit, plan = self.tasks
+        followup = dict(audit, id="FOLLOWUP", scope="research/followup/", status="ready", worker=None)
+        self.tasks.append(followup)
+        plan.update(status="ready", worker=None, depends_on=[followup["id"], audit["id"]])
+
+        self.assertEqual(cycle(self.config, self.tasks)["assignments"], [{"id": audit["id"], "worker": "A"}])
+        transition(self.config, self.tasks, audit["id"], "completed", "synthetic audit evidence")
+        self.assertEqual(cycle(self.config, self.tasks)["assignments"], [{"id": followup["id"], "worker": "A"}])
+        transition(self.config, self.tasks, followup["id"], "completed", "synthetic followup evidence")
+        self.assertEqual(cycle(self.config, self.tasks)["assignments"], [{"id": plan["id"], "worker": "B"}])
+        self.assertEqual(plan["depends_on"], [followup["id"], audit["id"]])
+
+    def test_waiting_high_priority_task_does_not_block_an_eligible_task(self):
+        for status in ("ready", "assigned", "failed"):
+            with self.subTest(prerequisite_status=status):
+                audit, plan = deepcopy(self.tasks)
+                audit.update(status=status, evidence="synthetic failure evidence" if status == "failed" else None)
+                plan.update(status="ready", worker=None, depends_on=[audit["id"]])
+                fallback = dict(plan, id="FALLBACK", scope="app/fallback/", priority=1, depends_on=[])
+
+                result = cycle(self.config, [audit, plan, fallback])
+
+                self.assertIn({"id": fallback["id"], "worker": "B"}, result["assignments"])
+                self.assertEqual(plan["status"], "ready")
+
+    def test_invalid_task_dependency_graphs_are_rejected(self):
+        audit, plan = self.tasks
+        for dependencies, message in (
+            (None, "depends_on must be a list of task IDs"),
+            (audit["id"], "depends_on must be a list of task IDs"),
+            ([3], "depends_on must be a list of task IDs"),
+            ([audit["id"], audit["id"]], "duplicate dependency"),
+            (["UNKNOWN"], "unknown dependencies: UNKNOWN"),
+            ([plan["id"]], "task dependency cycle"),
+        ):
+            with self.subTest(dependencies=dependencies):
+                plan["depends_on"] = dependencies
+                with self.assertRaisesRegex(ValueError, message):
+                    validate(self.config, self.tasks)
+
+        audit["depends_on"] = [plan["id"]]
+        plan["depends_on"] = [audit["id"]]
+        with self.assertRaisesRegex(ValueError, "task dependency cycle"):
+            validate(self.config, self.tasks)
+
+    def test_prerequisite_requires_evidence_and_cannot_be_bypassed(self):
+        audit, plan = self.tasks
+        plan["depends_on"] = [audit["id"]]
+        saved = deepcopy(self.tasks)
+        with self.assertRaisesRegex(AssertionError, "task prerequisites must be completed"):
+            transition(self.config, self.tasks, plan["id"], "completed", "synthetic plan evidence")
+        self.assertEqual(self.tasks, saved)
+
+        for status in ("assigned", "completed"):
+            with self.subTest(dependent_status=status):
+                plan.update(status=status, evidence="synthetic plan evidence")
+                with self.assertRaisesRegex(AssertionError, "task prerequisites must be completed"):
+                    validate(self.config, self.tasks)
+
+        plan["status"] = "ready"
+        audit["status"] = "completed"
+        for evidence in (None, "   ", {"unverified": True}):
+            with self.subTest(evidence=evidence):
+                audit["evidence"] = evidence
+                with self.assertRaisesRegex(AssertionError, "completed tasks require evidence"):
+                    cycle(self.config, self.tasks)
+
 if __name__ == "__main__":
     unittest.main()
