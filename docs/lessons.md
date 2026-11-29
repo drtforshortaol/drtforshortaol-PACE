@@ -1,0 +1,35 @@
+# PACE lessons register
+
+Add a record at a milestone review, after a recurring failure, or when a workaround becomes reusable. Use the next stable ID and link the evidence. Describe unknown causes as open, and record the scope of the evidence. The controller reviews candidates during reconciliation. If an observation becomes a PACE rule, link the amendment and track implementation by milestone.
+
+```markdown
+## PACE-Lnnn · Short description
+
+- Project and date
+- Problem and root cause
+- Successful solution and unsuccessful approaches
+- Applicable architectural rules and reusable Building Blocks
+- Recommended PACE improvement
+- Approval and implementation status
+- Evidence
+```
+
+## PACE-L001 · Verify workflow startup
+
+- Project and date — PACE, reviewed November 29, 2026.
+- Problem and root cause — GitHub Actions run 42671818214 failed before scheduling any job. The run annotation reports an internal GitHub server error. The underlying GitHub service cause is unknown.
+- Successful solution and unsuccessful approaches — The exact source revision passed all 15 unit tests and controller validation locally on Python 3.12. GitHub's job listing was empty. A fresh run of the unchanged workflow is the remote confirmation step.
+- Applicable architecture and reuse — Tie validation evidence to its system and commit. Keep unit test output and hosted workflow results separately. No reusable component identified.
+- Recommended PACE improvement — Check for a scheduled job and read workflow annotations before changing application code for a failed CI status with no job logs.
+- Approval and implementation status — Evidence separation is adopted as a reporting rule. Startup diagnosis is recorded here for reuse.
+- Evidence — [Failed run and annotation](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/42671818214).
+
+## PACE-L002 · Verify the built integration boundaries
+
+- Project and date — RCL and MBA Hub V2, November 14, 2026.
+- Problem and root cause — Integration needed contextual navigation, offline behavior, and isolation of a development-only app from the tester build. Removing a registry entry alone leaves files in the bundle.
+- Successful solution and unsuccessful approaches — Reuse the Hub navigation contract and assert the tester registry and staged files both exclude the app. The recorded checks cover the built package. Browser and device acceptance were separate gates in the integration record.
+- Applicable architecture and reuse — Hub owns navigation and app registration. Client apps consume the Hub contract. The existing Hub interface is a reuse precedent.
+- Recommended PACE improvement — Verify integrated outputs against the requirements of each audience and use actual device evidence for device-specific behavior.
+- Approval and implementation status — Adopted as a general workflow rule in PACE. The Hub test implementation belongs to the Hub project.
+- Evidence — [Integration findings](https://github.com/drtforshortaol/drtforshortaol-PACE/blob/020d4c1d7a88609369b0004962e2daf10b595c98/rcl/hub-v2-integration-findings.md) · [Controller cycle 008](https://github.com/drtforshortaol/drtforshortaol-PACE/blob/f5f82f2b25c45cc7ab2a2beeb0d6d2c33700070c/rcl/cycle-008.md).
