@@ -97,14 +97,19 @@ def assigned_contract(task):
 def verify_branch(repo, task):
     contract = assigned_contract(task)
     branch = contract["branch"]
-    base = commit_id(repo, contract.get("base"))
     head = git(repo, "rev-parse", "--verify", f"refs/heads/{branch}^{{commit}}").stdout.decode().strip()
+    return _verify_head(repo, contract, head)
+
+
+def _verify_head(repo, contract, head):
+    base = commit_id(repo, contract.get("base"))
+    head = commit_id(repo, head)
     if head == base or not is_ancestor(repo, base, head):
         raise ValueError("worker branch must advance from the pinned base")
     if git(repo, "rev-list", "--min-parents=2", f"{base}..{head}").stdout:
         raise ValueError("worker branch must contain only its own linear commits")
 
-    scope = task["scope"]
+    scope = contract["scope"]
     paths = set()
     for commit in git(repo, "rev-list", f"{base}..{head}").stdout.decode().splitlines():
         raw = git(repo, "diff-tree", "--no-commit-id", "--name-only", "--no-renames", "-z", "-r", commit).stdout
@@ -117,7 +122,38 @@ def verify_branch(repo, task):
     if not paths or not scope_changed(repo, base, head, scope):
         raise ValueError("worker branch has no deliverable changes")
 
-    return {"task": task["id"], "branch": branch, "base": base, "head": head, "paths": sorted(paths)}
+    return {"task": contract["id"], "branch": contract["branch"], "base": base, "head": head, "paths": sorted(paths)}
+
+
+def _verify_integration(repo, scope, head, integration):
+    integration = commit_id(repo, integration)
+    if not is_ancestor(repo, integration, "HEAD") or not is_ancestor(repo, head, integration):
+        raise ValueError("worker result must be integrated in the current checkout history")
+    if scope_changed(repo, head, integration, scope):
+        raise ValueError("integration changed the reviewed worker scope")
+    return integration
+
+
+def verify_accepted_result(repo, task):
+    """Recheck a stored acceptance using immutable Git revisions."""
+    result = task.get("worker_result")
+    if task.get("status") != "completed" or not isinstance(result, dict):
+        raise ValueError("task requires a completed worker result")
+    contract = assigned_contract(task)
+    checks = result.get("checks")
+    if not isinstance(checks, dict) or checks.keys() != set(contract["required_checks"]) or any(
+        not isinstance(reference, str) or not reference or reference != reference.strip()
+        for reference in checks.values()
+    ):
+        raise ValueError("accepted result requires evidence for every required check")
+
+    verified = _verify_head(repo, contract, result.get("head"))
+    if any(result.get(field) != value for field, value in verified.items()):
+        raise ValueError("accepted result does not match the worker history")
+    integration = _verify_integration(repo, contract["scope"], verified["head"], result.get("integration"))
+    if task.get("evidence") != f"Git integration {integration}":
+        raise ValueError("task evidence does not match the accepted integration")
+    return {**verified, "integration": integration, "checks": checks.copy()}
 
 
 def check_references(values, required):
@@ -144,11 +180,7 @@ def accept_result(repo, task, integration, checked):
         raise ValueError("acceptance requires an unblocked assigned task")
 
     verified = verify_branch(repo, task)
-    integration = commit_id(repo, integration)
-    if not is_ancestor(repo, integration, "HEAD") or not is_ancestor(repo, verified["head"], integration):
-        raise ValueError("worker result must be integrated in the current checkout history")
-    if scope_changed(repo, verified["head"], integration, task["scope"]):
-        raise ValueError("integration changed the reviewed worker scope")
+    integration = _verify_integration(repo, task["scope"], verified["head"], integration)
 
     result = {**verified, "integration": integration, "checks": checks}
     task.update(status="completed", evidence=f"Git integration {integration}", worker_result=result)

@@ -93,3 +93,22 @@ integration commit and a reference for every required check. It records the
 branch, commit, check references, and completion in the task snapshot.
 Use a local tracking branch when verifying a worker branch fetched from GitHub.
 Worker launch and Git integration are explicit operator steps.
+
+## Development-branch controller runs
+
+A push to the PACE development branch starts a deterministic GitHub Actions
+run. It reads the committed task snapshot and PASS mode, computes any proposed
+assignments, and rechecks accepted worker results against their pinned Git
+commits. The run publishes a JSON receipt as a GitHub Actions artifact. Each
+receipt records the input commit and task snapshot digest so it can be compared
+with a later checkout.
+
+Reproduce the same run locally from a full Git checkout.
+
+```sh
+python -m pace.runner --output /tmp/pace-controller-receipt.json
+```
+
+Use PASS OFF in the committed state to suspend execution. The output is a
+reviewable proposal. The tracked queue remains the authority for task state,
+and worker launch is an operator step until an unattended launcher is verified.

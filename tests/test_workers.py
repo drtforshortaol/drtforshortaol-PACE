@@ -1,10 +1,11 @@
 import subprocess
 import tempfile
 import unittest
+from copy import deepcopy
 from pathlib import Path
 
 from pace.controller import ROOT, load, transition
-from pace.workers import accept_result, issue_contract, verify_branch
+from pace.workers import accept_result, issue_contract, verify_accepted_result, verify_branch
 
 
 class WorkerContractTests(unittest.TestCase):
@@ -72,6 +73,45 @@ class WorkerContractTests(unittest.TestCase):
         changed = self.commit("research/demo/report.md", "changed after review")
         with self.assertRaisesRegex(ValueError, "changed the reviewed worker scope"):
             accept_result(self.repo, self.task, changed, ["review=sample"])
+
+    def test_accepted_result_is_verified_in_a_detached_checkout_without_worker_ref(self):
+        self.worker_branch()
+        self.git("switch", "development")
+        self.git("merge", "--no-ff", "-m", "Integrate worker", "workers/DEMO-A")
+        integration = self.git("rev-parse", "HEAD")
+        result = accept_result(self.repo, self.task, integration, ["review=sample"])
+        snapshot = deepcopy(self.task)
+        later = self.commit("research/demo/report.md", "legitimate later change")
+        self.git("switch", "--detach", later)
+        self.git("branch", "-d", "workers/DEMO-A")
+
+        self.assertEqual(verify_accepted_result(self.repo, self.task), result)
+        self.assertEqual(self.task, snapshot)
+        self.assertEqual(self.git("status", "--porcelain"), "")
+
+        altered = deepcopy(self.task)
+        altered["worker_result"]["integration"] = later
+        altered["evidence"] = f"Git integration {later}"
+        with self.assertRaisesRegex(ValueError, "changed the reviewed worker scope"):
+            verify_accepted_result(self.repo, altered)
+
+    def test_accepted_result_rejects_inconsistent_paths_and_check_references(self):
+        self.worker_branch()
+        self.git("switch", "development")
+        self.git("merge", "--no-ff", "-m", "Integrate worker", "workers/DEMO-A")
+        integration = self.git("rev-parse", "HEAD")
+        accept_result(self.repo, self.task, integration, ["review=sample"])
+
+        for field, value, message in (
+            ("paths", ["research/demo/missing.md"], "does not match the worker history"),
+            ("checks", {"review": " "}, "evidence for every required check"),
+            ("checks", {"other": "sample"}, "evidence for every required check"),
+        ):
+            with self.subTest(field=field, value=value):
+                altered = deepcopy(self.task)
+                altered["worker_result"][field] = value
+                with self.assertRaisesRegex(ValueError, message):
+                    verify_accepted_result(self.repo, altered)
 
     def test_legacy_completion_cannot_bypass_contract(self):
         self.worker_branch()

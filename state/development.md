@@ -14,7 +14,7 @@ The expanded-scope estimate moved from **about 50% to about 55%** after the isol
 | M5 — RDE and AGE | Validate research exchange and evidence tracking, ownership, and dependency boundaries. | Complete for the current controller. Hierarchical ownership, scoped worker grants, and durable RDE review and correction history passed hosted validation. |
 | M6 — Building Blocks | Verify registry authority and implement discovery, registration, compatibility, and dependency tracking. | In progress. The [provisional PACE registry](../building-blocks/registry.json) supports discovery, registration, exact compatibility targets, and dependency checks. Registry authority and approval remain open. |
 | M7 — Worker coordination | Execute independent worker contracts on isolated branches and validate integration. | Complete for operator-launched workers. Both pilot results passed scope and integration checks, with durable acceptance records. |
-| M8 — Autonomous execution | Verify approved event-driven or scheduled execution, cost controls, and persistent progress between sessions. | Next. An approved unattended worker launcher and verified background run are required. |
+| M8 — Autonomous execution | Verify approved event-driven or scheduled execution, cost controls, and persistent progress between sessions. | In progress. A development-branch event runs the deterministic controller. Hosted verification and a separate unattended AI launcher remain open. |
 | M9 — Pilot and release | Validate both pilot assignments and recovery, obtain release approval, verify deployment, and archive it. | Pending. |
 
 ## Validation evidence and resumption
@@ -67,3 +67,17 @@ catalog or approval decision before promoting records.
 
 - GitHub scheduled workflows run from the default branch and may be delayed. A PACE schedule on the existing repository would require default-branch approval. MBA Nearby Dining provides a precedent for a scheduled deterministic audit with verified hosted runs. [GitHub schedule documentation](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) · [Dining example run](https://github.com/drtforshortaol/MBA-nearby-dining/actions/runs/46293470163)
 - The Codex GitHub Action documents API-key authentication. OpenAI restricts the documented ChatGPT-managed runner credential procedure to non-public repositories. PACE's public repository still needs an approved worker launch mechanism and scoped permissions. Codex Cloud can run a started task while the user's computer is asleep. An unattended PACE queue still needs a verified trigger, worker limits, and durable completion records. [Codex GitHub Action](https://learn.chatgpt.com/docs/github-action) · [Non-interactive authentication](https://learn.chatgpt.com/docs/non-interactive-mode#authenticate-in-automation) · [Codex Cloud](https://learn.chatgpt.com/docs/cloud)
+
+- The development-branch push workflow uses a standard GitHub-hosted runner and
+  read-only repository permissions. It executes a deterministic planning and
+  receipt-verification pass from the checked-in snapshot, then uploads its
+  results as an Actions artifact. PASS mode is checked in the same snapshot.
+  Commit history remains authoritative for task state, and the run performs no
+  automatic promotion of proposals. Record the hosted run and artifact once verified.
+  [GitHub push events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#push) ·
+  [GitHub Actions billing](https://docs.github.com/en/actions/concepts/billing-and-usage)
+- ChatGPT Work supports scoped GitHub pull-request triggers for eligible Plus
+  accounts. This is a possible existing-subscription trigger. PACE still needs
+  proof that a triggered task can launch an isolated coding worker, apply the
+  required permissions and usage limits, and return durable completion evidence.
+  [Event-triggered Work tasks](https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt)
