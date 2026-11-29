@@ -1,3 +1,5 @@
 __pycache__/
 /state/.tasks.lock
 /state/.pace-*.tmp
+/building-blocks/.tasks.lock
+/building-blocks/.pace-*.tmp

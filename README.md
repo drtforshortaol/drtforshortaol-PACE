@@ -53,3 +53,23 @@ The operation appends to the matching finding in PATH and preserves the original
 source, evidence, and earlier events. Submitting the identical event ID and
 content again leaves the file unchanged. The result reports the current review
 status derived from the history.
+
+## Building Blocks
+
+Check the [registry](building-blocks/registry.json) before developing a component.
+Find records for an exact consumer compatibility target and register a validated
+candidate from a JSON file.
+
+```sh
+python -m pace.building_blocks find --target pace-v0.1
+python -m pace.building_blocks register --component PATH
+python -m pace.building_blocks validate
+```
+
+Use `--registry PATH` before the command to read a different registry. Candidate
+records need an ID, version, source, validation reference, `status` of
+`candidate`, consumer targets in `compatible_with`, and a `dependencies` array.
+Each dependency references an exact component ID and version. Register
+dependencies before their consumers. Discovery marks a match reusable only
+when the registry, component, and all of its compatible dependencies have
+recorded approvals. The PACE development registry is provisional.

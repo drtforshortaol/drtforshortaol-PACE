@@ -43,3 +43,13 @@ Add a record at a milestone review, after a recurring failure, or when a workaro
 - Recommended PACE improvement — Exercise interrupted writes and concurrent updates using isolated task data.
 - Approval and implementation status — Implemented and verified in the controller prototype.
 - Evidence — [Controller verification run](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46295026041).
+
+## PACE-L004 · Separate evidence from reuse approval
+
+- Project and date — PACE Building Blocks, November 29, 2026.
+- Problem and root cause — The charter referenced a registry path and earlier discussions proposed its location. The available records described an empty starter. The inspected repository history supplied no published catalog.
+- Successful solution — Give the development registry provisional authority, link candidates to pinned source and test evidence, and verify compatibility across dependencies during discovery.
+- Applicable architecture and reuse — Keep the registry authoritative for its own recorded decisions. Candidates reference their source repository and test run.
+- Recommended PACE improvement — Record a verified registry location and reuse approvals in version control when available.
+- Approval and implementation status — Candidate discovery and registration are implemented. Registry authority is open.
+- Evidence — [PASS reuse requirements](specification.md#building-blocks) · [Registry](../building-blocks/registry.json).

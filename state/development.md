@@ -2,7 +2,7 @@
 
 Updated November 29, 2026. Target branch `main`. Work proceeds on `dev/pace-v0.1-foundation-20261109` in [draft PR #1](https://github.com/drtforshortaol/drtforshortaol-PACE/pull/1). PASS is on for the approved development scope. Owner release authorization is pending.
 
-The expanded-scope estimate moved from **40% to about 45%** after verified controller recovery and the implementation of PASS assignment controls. Milestone acceptance gates below have no numerical weights yet.
+The expanded-scope estimate moved from **about 45% to about 50%** after verified AGE and RDE integration and the provisional Building Blocks implementation. Milestone acceptance gates below have no numerical weights yet.
 
 | Milestone | Acceptance gate | Status |
 | --- | --- | --- |
@@ -11,8 +11,8 @@ The expanded-scope estimate moved from **40% to about 45%** after verified contr
 | M2 — Validation | Explain failed validation and obtain GitHub validation of the full suite on a current development revision. | Complete. Full suite and controller validation passed on a fresh hosted run. |
 | M3 — Controller | Demonstrate assignment through evidence-backed completion, preserve state through retry or interruption, and show recoverable progress. | Complete. Isolated lifecycle, recovery, progress, and concurrent updates verified locally and on GitHub. |
 | M4 — PASS | Enforce on/off, approved progression, interruption, and authorization boundaries. | Complete for deterministic assignment. Hosted pause, resume, and authorization tests passed. |
-| M5 — RDE and AGE | Validate research exchange and evidence tracking, ownership, and dependency boundaries. | Implemented. Hierarchical ownership and worker grants are enforced. RDE review and correction history persists through the CLI. Hosted verification pending. |
-| M6 — Building Blocks | Verify registry authority and implement discovery, registration, compatibility, and dependency tracking. | Registry authority still open. The required path was absent from the inspected PACE, MBA Nearby Dining, and MBA Hub V2 Git histories. The accessible owner repository inventory surfaced no separate registry by name. |
+| M5 — RDE and AGE | Validate research exchange and evidence tracking, ownership, and dependency boundaries. | Complete for the current controller. Hierarchical ownership, scoped worker grants, and durable RDE review and correction history passed hosted validation. |
+| M6 — Building Blocks | Verify registry authority and implement discovery, registration, compatibility, and dependency tracking. | In progress. The [provisional PACE registry](../building-blocks/registry.json) supports discovery, registration, exact compatibility targets, and dependency checks. Registry authority and approval remain open. |
 | M7 — Worker coordination | Execute independent worker contracts on isolated branches and validate integration. | Prototype assignments are simulated. |
 | M8 — Autonomous execution | Verify approved event-driven or scheduled execution, cost controls, and persistent progress between sessions. | Pending. |
 | M9 — Pilot and release | Validate both pilot assignments and recovery, obtain release approval, verify deployment, and archive it. | Pending. |
@@ -24,8 +24,19 @@ The expanded-scope estimate moved from **40% to about 45%** after verified contr
 - The unchanged workflow passed both validation steps in [run 46294884944](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46294884944) on reconciliation commit `01ebd790037a1bb7900c9565b6e846aa56d452de`, closing M2.
 - Controller tests on Linux verified an isolated assignment-to-outcome lifecycle, recovery after interrupted snapshot replacement or report failure, and preservation of concurrent updates. All 19 tests passed on controller revision `147c7d6e3178680ce6285b83f8e04cd4c9bcdd4e` in [run 46295026041](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46295026041). Windows lock behavior awaits platform validation.
 - PASS persists its paused state across CLI invocations, skips assignments with recorded blockers, and enforces the development-only ownership boundary. All 23 tests passed on PASS revision `2fe9dac2a42d11d0abd8993e21b5a7ce091ced73` in [run 46295245525](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46295245525).
-- M5 now validates declared dependencies and accepts an optional read-only batch of RDE records. The [baseline GitHub run](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46295444177) passed 25 tests. The M5 integration now enforces hierarchical authorities and explicit worker-to-module grants in the normal controller workflow. The RDE review CLI appends evidence-bearing events, retains original sources, and safely handles retries. All 41 tests passed locally, using synthetic review evidence. Run hosted validation and proceed to M6.
+- M5 now validates declared dependencies and accepts an optional read-only batch of RDE records. The [baseline GitHub run](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46295444177) passed 25 tests. The M5 integration now enforces hierarchical authorities and explicit worker-to-module grants in the normal controller workflow. The RDE review CLI appends evidence-bearing events, retains original sources, and safely handles retries. All 41 tests passed on revision `3c7f4869dc77091a3f2df41917ce546b613a8a6b` in [GitHub run 46296213096](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46296213096). Review evidence was synthetic. Independent workers developed the two changes in isolated local worktrees and the controller integrated them in the development branch.
+- The Building Blocks CLI returns compatible candidates and checks exact dependency versions and approval declarations. The two initial candidates link to the M5 source revision and hosted validation. All 45 tests passed locally. Confirm hosted validation for this checkpoint. Keep registry entries provisional while investigating authority. The next independent milestone is an M7 worker contract and isolated branch demonstration.
 - [Task state](tasks.json) is authoritative for assignments and [reports](reports.json) contains the prototype cycle snapshot. The two assigned pilot items are `EATERY-R01` (sourced restaurant audit) and `EATERY-T01` (non-destructive basket test plan). The MBA Nearby Dining `main` ref was `b74082f654dd866bedfafe1c6301b150f25515b2` and the historical `qc/integrated-test-20261108` ref was `0774b38836cb55497dc77601efd3e3a8481da925` at inspection. Recheck before starting pilot work.
+
+## Building Blocks provenance
+
+The Nov 15 discussions describe a local empty starter and propose publishing it at
+`MBA-hub-v2/building-blocks/registry.json`. The path was absent from the inspected
+PACE, MBA Nearby Dining, and MBA Hub V2 histories. Searches of the accessible
+owner repositories and historical files yielded no published catalog or approved
+entries to import. The PACE development registry holds only candidates backed by
+the current repository's source and validation history. Verify an authoritative
+catalog or approval decision before promoting records.
 
 ## M8 feasibility evidence
 

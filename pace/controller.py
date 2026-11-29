@@ -1,72 +1,23 @@
 """PACE v0.1: deterministic task assignment, not autonomous AI execution."""
 import argparse
 import json
-import os
 import sys
-from contextlib import contextmanager, nullcontext
+from contextlib import nullcontext
 from pathlib import Path
-from stat import S_IMODE
-from tempfile import NamedTemporaryFile
 
 if __package__:
     from .age import validate_architecture, validate_scope, validate_task_scope
     from .rde import current_status, record_review, validate_finding, validate_findings
+    from .storage import load, task_lock, write_json
 else:
     from age import validate_architecture, validate_scope, validate_task_scope
     from rde import current_status, record_review, validate_finding, validate_findings
-
-if os.name == "nt":
-    import msvcrt
-else:
-    import fcntl
+    from storage import load, task_lock, write_json
 
 ROOT = Path(__file__).resolve().parents[1]
 TASK_STATUSES = ("ready", "assigned", "completed", "failed")
 INTERRUPTION_REASONS = ("information", "authorization", "access")
 PASS_CHANGES = {"pass": True, "pass-on": True, "pass-off": False}
-
-def load(path):
-    return json.loads(Path(path).read_text(encoding="utf-8"))
-
-
-@contextmanager
-def task_lock(path):
-    """Lock a stable file even as the task snapshot is replaced."""
-    with path.with_name(".tasks.lock").open("a+b") as lock:
-        if os.name == "nt":
-            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
-        else:
-            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
-        yield
-
-
-def write_json(path, value):
-    """Keep the previous complete snapshot until the new one is on disk."""
-    file = NamedTemporaryFile(
-        mode="w", encoding="utf-8", dir=path.parent, prefix=".pace-", suffix=".tmp", delete=False,
-    )
-    temporary = Path(file.name)
-    try:
-        with file:
-            try:
-                temporary.chmod(S_IMODE(path.stat().st_mode))
-            except FileNotFoundError:
-                pass
-            json.dump(value, file, indent=2)
-            file.write("\n")
-            file.flush()
-            os.fsync(file.fileno())
-        temporary.replace(path)
-    finally:
-        temporary.unlink(missing_ok=True)
-
-    if os.name == "posix":
-        directory = os.open(path.parent, os.O_RDONLY)
-        try:
-            os.fsync(directory)
-        finally:
-            os.close(directory)
-
 
 def task_counts(tasks):
     return {status: sum(task["status"] == status for task in tasks) for status in TASK_STATUSES}
