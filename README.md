@@ -32,3 +32,8 @@ persists the switch in `pass.json` beside the task snapshot. A task can
 declare `"blocked_on": "information"`, `"authorization"`, or `"access"`.
 Clear the field after the requirement is met. Other eligible tasks can
 continue.
+
+To check a JSON array of RDE records using the existing exchange contract,
+run `python -m pace.controller validate --findings PATH`. The check
+validates structure, timestamps, and distinct finding IDs. Source review
+establishes the factual validity of the evidence.

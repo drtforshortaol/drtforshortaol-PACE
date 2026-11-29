@@ -8,6 +8,13 @@ from pathlib import Path
 from stat import S_IMODE
 from tempfile import NamedTemporaryFile
 
+if __package__:
+    from .age import validate_dependencies
+    from .rde import validate_finding, validate_findings
+else:
+    from age import validate_dependencies
+    from rde import validate_finding, validate_findings
+
 if os.name == "nt":
     import msvcrt
 else:
@@ -106,6 +113,7 @@ def require(condition, message):
 def validate(config, tasks):
     require(config["production_writes_allowed"] is False, "prototype allows development only")
     require(len({t["id"] for t in tasks}) == len(tasks), "duplicate IDs")
+    validate_dependencies(config["modules"])
     ownership = load(ROOT / "config/ownership.json")
     active = []
     for task in tasks:
@@ -167,25 +175,6 @@ def cycle(config, tasks, *, enabled=True):
         "note": "Assignments only; no agents executed.",
     }
 
-def validate_finding(finding, contract):
-    """Validate RDE exchange metadata without changing source evidence."""
-    if not isinstance(finding, dict):
-        raise ValueError("finding must be an object")
-    missing = [key for key in contract["required"] if key not in finding]
-    if missing:
-        raise ValueError("missing fields: " + ", ".join(missing))
-    if finding["status"] not in contract["statuses"]:
-        raise ValueError("invalid research status")
-    for key in ("finding_id", "subject_id", "scope", "collected_at", "evidence"):
-        if not isinstance(finding[key], str) or not finding[key].strip():
-            raise ValueError("invalid field: " + key)
-    if not isinstance(finding["source"], dict) or not all(
-        isinstance(finding["source"].get(key), str) and finding["source"][key].strip()
-        for key in ("uri", "title")
-    ):
-        raise ValueError("source uri and title required")
-    return True
-
 def transition(config, tasks, task_id, outcome, evidence):
     """Record a validated result without changing unrelated tasks."""
     if outcome not in ("completed", "failed"):
@@ -210,7 +199,10 @@ def main():
     parser.add_argument(
         "--state-dir", type=Path, default=ROOT / "state", help="Directory holding tasks.json",
     )
+    parser.add_argument("--findings", type=Path, help="Research findings JSON array to validate")
     args = parser.parse_args()
+    if args.findings is not None and args.action != "validate":
+        parser.error("--findings requires validate")
     config = load(ROOT / "config/project.json")
     path = args.state_dir / "tasks.json"
     pass_path = args.state_dir / "pass.json"
@@ -219,10 +211,13 @@ def main():
         tasks = load(path)
         try:
             validate(config, tasks)
-            validate_finding(load(ROOT / "research/example-finding.json"), load(ROOT / "research/contract.v0.1.json"))
+            contract = load(ROOT / "research/contract.v0.1.json")
+            validate_finding(load(ROOT / "research/example-finding.json"), contract)
+            if args.findings is not None:
+                validate_findings(load(args.findings), contract)
             if args.action in ("cycle", "pass-status", "validate"):
                 enabled = pass_enabled(pass_path)
-        except (AssertionError, ValueError) as exc:
+        except (AssertionError, OSError, ValueError) as exc:
             parser.error(str(exc))
         mutates_tasks = args.action in ("complete", "fail")
         if args.action == "cycle":
