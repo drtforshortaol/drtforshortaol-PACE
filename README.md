@@ -37,3 +37,19 @@ To check a JSON array of RDE records using the existing exchange contract,
 run `python -m pace.controller validate --findings PATH`. The check
 validates structure, timestamps, and distinct finding IDs. Source review
 establishes the factual validity of the evidence.
+
+AGE checks declared module dependencies and hierarchical ownership. The
+controller grants assignments only when the worker, module, and path match the
+configured scope. The two pilot assignments are still simulated.
+
+Record a review or correction from a JSON event file with the following command.
+
+```sh
+python -m pace.controller record-review --findings PATH --review-event EVENT
+```
+
+The event fields are defined in the [RDE contract](research/contract.v0.1.json).
+The operation appends to the matching finding in PATH and preserves the original
+source, evidence, and earlier events. Submitting the identical event ID and
+content again leaves the file unchanged. The result reports the current review
+status derived from the history.

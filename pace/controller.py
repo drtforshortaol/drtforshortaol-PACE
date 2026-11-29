@@ -9,11 +9,11 @@ from stat import S_IMODE
 from tempfile import NamedTemporaryFile
 
 if __package__:
-    from .age import validate_dependencies
-    from .rde import validate_finding, validate_findings
+    from .age import validate_architecture, validate_scope, validate_task_scope
+    from .rde import current_status, record_review, validate_finding, validate_findings
 else:
-    from age import validate_dependencies
-    from rde import validate_finding, validate_findings
+    from age import validate_architecture, validate_scope, validate_task_scope
+    from rde import current_status, record_review, validate_finding, validate_findings
 
 if os.name == "nt":
     import msvcrt
@@ -113,21 +113,22 @@ def require(condition, message):
 def validate(config, tasks):
     require(config["production_writes_allowed"] is False, "prototype allows development only")
     require(len({t["id"] for t in tasks}) == len(tasks), "duplicate IDs")
-    validate_dependencies(config["modules"])
     ownership = load(ROOT / "config/ownership.json")
+    validate_architecture(config["modules"], ownership)
     active = []
     for task in tasks:
         status, scope = task["status"], task["scope"]
         require(status in TASK_STATUSES, "invalid task status")
         require(task["module"] in config["modules"], "unknown task module")
-        require(
-            "\\" not in scope and all(part not in ("", ".", "..") for part in scope.removesuffix("/").split("/")),
-            "task scope must be a repository-relative path",
-        )
         worker = task["preferred_worker"] if status == "ready" else task["worker"]
-        if worker or status in ("ready", "assigned"):
-            require(worker in config["workers"], "unknown task worker")
-            require(any(within(scope, prefix) for prefix in ownership["worker_" + worker]), "scope outside worker ownership")
+        try:
+            if worker or status in ("ready", "assigned"):
+                require(worker in config["workers"], "unknown task worker")
+                validate_task_scope(task["module"], worker, scope, ownership)
+            else:
+                validate_scope(scope)
+        except ValueError as exc:
+            raise AssertionError(str(exc)) from exc
         blocked_on = task.get("blocked_on")
         require(blocked_on is None or blocked_on in INTERRUPTION_REASONS, "unknown interruption reason")
         if status == "completed":
@@ -189,20 +190,66 @@ def transition(config, tasks, task_id, outcome, evidence):
     validate(config, tasks)
     return {"id": task_id, "status": outcome, "evidence": task["evidence"]}
 
+
+def save_review(findings_path, event_path, contract):
+    event = load(event_path)
+    if not isinstance(event, dict) or not event.get("finding_id"):
+        raise ValueError("review event must include a finding_id")
+
+    findings_path = findings_path.resolve(strict=True)
+    with task_lock(findings_path):
+        findings = load(findings_path)
+        validate_findings(findings, contract)
+        index = next(
+            (index for index, finding in enumerate(findings) if finding["finding_id"] == event["finding_id"]),
+            None,
+        )
+        if index is None:
+            raise ValueError(f"unknown finding ID: {event['finding_id']}")
+
+        original = findings[index]
+        updated = record_review(original, event, contract)
+        if updated != original:
+            findings[index] = updated
+            validate_findings(findings, contract)
+            write_json(findings_path, findings)
+
+    return {
+        "finding_id": updated["finding_id"],
+        "event_id": event["event_id"],
+        "current_status": current_status(updated),
+        "appended": updated != original,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "action", choices=["cycle", "status", "summary", "validate", "complete", "fail", *PASS_CHANGES, "pass-status"],
+        "action",
+        choices=["cycle", "status", "summary", "validate", "complete", "fail", *PASS_CHANGES, "pass-status", "record-review"],
     )
     parser.add_argument("--task")
     parser.add_argument("--evidence")
     parser.add_argument(
         "--state-dir", type=Path, default=ROOT / "state", help="Directory holding tasks.json",
     )
-    parser.add_argument("--findings", type=Path, help="Research findings JSON array to validate")
+    parser.add_argument("--findings", type=Path, help="Research findings JSON array")
+    parser.add_argument("--review-event", type=Path, help="JSON event to append to a finding")
     args = parser.parse_args()
+    if args.action == "record-review":
+        if args.findings is None or args.review_event is None:
+            parser.error("record-review requires --findings and --review-event")
+        try:
+            contract = load(ROOT / "research/contract.v0.1.json")
+            result = save_review(args.findings, args.review_event, contract)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(result, indent=2))
+        return
+    if args.review_event is not None:
+        parser.error("--review-event requires record-review")
     if args.findings is not None and args.action != "validate":
-        parser.error("--findings requires validate")
+        parser.error("--findings requires validate or record-review")
     config = load(ROOT / "config/project.json")
     path = args.state_dir / "tasks.json"
     pass_path = args.state_dir / "pass.json"

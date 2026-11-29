@@ -10,24 +10,43 @@
   "modules": {
     "controller": {
       "owns": [
-        "state/"
+        "state/",
+        "app/"
       ],
       "depends_on": [
         "age",
         "rde"
+      ],
+      "hierarchy": [
+        "pace",
+        "project-coordination",
+        "task-lifecycle",
+        "controller"
       ]
     },
     "age": {
       "owns": [
         "config/ownership.json"
       ],
-      "depends_on": []
+      "depends_on": [],
+      "hierarchy": [
+        "pace",
+        "architecture",
+        "compliance",
+        "age"
+      ]
     },
     "rde": {
       "owns": [
         "research/"
       ],
-      "depends_on": []
+      "depends_on": [],
+      "hierarchy": [
+        "pace",
+        "research",
+        "evidence",
+        "rde"
+      ]
     }
   }
 }

@@ -1,17 +1,14 @@
 {
-  "controller": [
-    "state/"
-  ],
-  "age": [
-    "config/ownership.json"
-  ],
-  "rde": [
-    "research/"
-  ],
-  "worker_A": [
-    "research/"
-  ],
-  "worker_B": [
-    "app/"
-  ]
+  "task_grants": {
+    "A": {
+      "rde": [
+        "research/"
+      ]
+    },
+    "B": {
+      "controller": [
+        "app/"
+      ]
+    }
+  }
 }

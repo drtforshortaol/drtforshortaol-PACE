@@ -33,6 +33,23 @@
     "collected_at": "ISO-8601 timestamp",
     "evidence": "verbatim excerpt or faithful summary",
     "last_reviewed_at": "optional ISO-8601 timestamp",
-    "corrections": "optional append-only history"
+    "corrections": "optional legacy correction history",
+    "review_history": "optional append-only array of review_event objects in recording order"
+  },
+  "review_event": {
+    "required": ["event_id", "finding_id", "kind", "reviewer", "reviewed_at", "reason", "evidence"],
+    "kinds": ["review", "correction"],
+    "fields": {
+      "event_id": "stable string unique within the finding",
+      "finding_id": "permanent finding ID matching the enclosing record",
+      "kind": "review or correction",
+      "reviewer": "reviewer identity",
+      "reviewed_at": "ISO-8601 timestamp with UTC offset",
+      "reason": "reason for the review decision or correction",
+      "evidence": "recorded supporting evidence or source locator",
+      "status": "optional verification status from statuses",
+      "supersedes": "optional ID of an earlier event on this finding"
+    },
+    "projection": "Current status is the status on the most recently appended event with an explicit status that has not been superseded, or the original finding status if none remains. Earlier events and original source evidence remain in the record."
   }
 }
