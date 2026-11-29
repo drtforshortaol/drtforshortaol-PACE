@@ -73,3 +73,23 @@ Each dependency references an exact component ID and version. Register
 dependencies before their consumers. Discovery marks a match reusable only
 when the registry, component, and all of its compatible dependencies have
 recorded approvals. The PACE development registry is provisional.
+
+## Worker contracts
+
+Issue a contract for an assigned task with a full base commit and one or more
+required check names. The task ID determines the worker branch. Give the
+worker a separate Git worktree based on the pinned commit.
+
+```sh
+python -m pace.workers issue --task EATERY-R01 --base BASE_SHA --check source-review
+python -m pace.workers verify --task EATERY-R01
+python -m pace.workers accept --task EATERY-R01 --integration INTEGRATION_SHA --checked source-review=REFERENCE
+```
+
+Verify checks the local branch's ancestry and each commit's changed paths.
+After reviewing the deliverable, integrate the worker commit into the
+development branch. Accept requires the same worker content in that
+integration commit and a reference for every required check. It records the
+branch, commit, check references, and completion in the task snapshot.
+Use a local tracking branch when verifying a worker branch fetched from GitHub.
+Worker launch and Git integration are explicit operator steps.

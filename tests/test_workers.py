@@ -1,0 +1,79 @@
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from pace.controller import ROOT, load, transition
+from pace.workers import accept_result, issue_contract, verify_branch
+
+
+class WorkerContractTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.repo = Path(directory.name)
+        self.git("init", "-b", "development")
+        self.git("config", "user.name", "PACE Test")
+        self.git("config", "user.email", "pace-test@example.invalid")
+        self.commit("README.md", "baseline")
+        self.base = self.git("rev-parse", "HEAD")
+        self.task = {
+            "id": "DEMO-A", "worker": "A", "module": "rde", "scope": "research/demo/",
+            "status": "assigned", "acceptance": "Synthetic report", "evidence": None,
+        }
+
+    def git(self, *args):
+        result = subprocess.run(
+            ["git", "-C", str(self.repo), *args], check=True, capture_output=True, text=True, timeout=20,
+        )
+        return result.stdout.strip()
+
+    def commit(self, name, content):
+        path = self.repo / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+        self.git("add", name)
+        self.git("commit", "-m", name)
+        return self.git("rev-parse", "HEAD")
+
+    def worker_branch(self):
+        contract = issue_contract(self.repo, self.task, self.base, ["review"])
+        self.git("switch", "-c", contract["branch"])
+        return self.commit("research/demo/report.md", "sample evidence")
+
+    def test_acceptance_requires_integration_and_check_evidence(self):
+        head = self.worker_branch()
+        self.assertEqual(verify_branch(self.repo, self.task)["paths"], ["research/demo/report.md"])
+        self.git("switch", "development")
+        with self.assertRaisesRegex(ValueError, "must be integrated"):
+            accept_result(self.repo, self.task, self.base, ["review=sample"])
+        self.assertEqual(self.task["status"], "assigned")
+
+        self.git("merge", "--no-ff", "-m", "Integrate worker", "workers/DEMO-A")
+        integration = self.git("rev-parse", "HEAD")
+        with self.assertRaisesRegex(ValueError, "every required check"):
+            accept_result(self.repo, self.task, integration, [])
+        result = accept_result(self.repo, self.task, integration, ["review=sample"])
+        self.assertEqual(result["head"], head)
+        self.assertEqual(self.task["status"], "completed")
+        self.assertEqual(accept_result(self.repo, self.task, integration, ["review=sample"]), result)
+
+    def test_verification_rejects_reverted_changes_outside_scope(self):
+        self.worker_branch()
+        self.commit("README.md", "outside scope")
+        self.commit("README.md", "baseline")
+        with self.assertRaisesRegex(ValueError, "outside its scope"):
+            verify_branch(self.repo, self.task)
+
+    def test_acceptance_rejects_changes_to_worker_content_during_integration(self):
+        self.worker_branch()
+        self.git("switch", "development")
+        self.git("merge", "--no-ff", "-m", "Integrate worker", "workers/DEMO-A")
+        changed = self.commit("research/demo/report.md", "changed after review")
+        with self.assertRaisesRegex(ValueError, "changed the reviewed worker scope"):
+            accept_result(self.repo, self.task, changed, ["review=sample"])
+
+    def test_legacy_completion_cannot_bypass_contract(self):
+        self.worker_branch()
+        with self.assertRaisesRegex(ValueError, "require acceptance"):
+            transition(load(ROOT / "config/project.json"), [self.task], "DEMO-A", "completed", "manual")

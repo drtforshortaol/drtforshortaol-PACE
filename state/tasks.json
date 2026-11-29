@@ -8,7 +8,20 @@
     "status": "assigned",
     "priority": 10,
     "acceptance": "Sourced audit of one restaurant; no production writes.",
-    "evidence": null
+    "evidence": null,
+    "worker_contract": {
+      "version": "1.0",
+      "id": "EATERY-R01",
+      "worker": "A",
+      "module": "rde",
+      "scope": "research/eatery-audit/",
+      "acceptance": "Sourced audit of one restaurant; no production writes.",
+      "branch": "workers/EATERY-R01",
+      "base": "b62763fbded1fc178b6db17a347f30c3b68bc4e1",
+      "required_checks": [
+        "source-review"
+      ]
+    }
   },
   {
     "id": "EATERY-T01",
@@ -19,6 +32,19 @@
     "status": "assigned",
     "priority": 10,
     "acceptance": "Non-destructive test plan for basket; no production writes.",
-    "evidence": null
+    "evidence": null,
+    "worker_contract": {
+      "version": "1.0",
+      "id": "EATERY-T01",
+      "worker": "B",
+      "module": "controller",
+      "scope": "app/eatery-tests/",
+      "acceptance": "Non-destructive test plan for basket; no production writes.",
+      "branch": "workers/EATERY-T01",
+      "base": "b62763fbded1fc178b6db17a347f30c3b68bc4e1",
+      "required_checks": [
+        "baseline-check"
+      ]
+    }
   }
 ]

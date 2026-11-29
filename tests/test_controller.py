@@ -5,7 +5,17 @@ from pace.controller import ROOT, load, validate, cycle, within, transition, val
 class ControllerTests(unittest.TestCase):
     def setUp(self):
         self.config = load(ROOT / "config/project.json")
-        self.tasks = load(ROOT / "state/tasks.json")
+        self.tasks = [
+            {
+                "id": task_id, "module": module, "scope": scope, "preferred_worker": worker,
+                "worker": worker, "status": "assigned", "priority": 10,
+                "acceptance": "Synthetic test fixture", "evidence": None,
+            }
+            for task_id, module, scope, worker in (
+                ("EATERY-R01", "rde", "research/eatery-audit/", "A"),
+                ("EATERY-T01", "controller", "app/eatery-tests/", "B"),
+            )
+        ]
 
     def test_valid(self):
         self.assertTrue(validate(self.config, self.tasks))

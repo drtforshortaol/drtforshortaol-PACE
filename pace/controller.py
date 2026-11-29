@@ -136,6 +136,8 @@ def transition(config, tasks, task_id, outcome, evidence):
     task = next((t for t in tasks if t["id"] == task_id and t["status"] == "assigned"), None)
     if task is None:
         raise ValueError("task must be assigned")
+    if outcome == "completed" and "worker_contract" in task:
+        raise ValueError("worker contracts require acceptance through pace.workers")
     task["status"] = outcome
     task["evidence"] = evidence.strip()
     validate(config, tasks)
