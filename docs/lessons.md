@@ -72,3 +72,12 @@ Add a record at a milestone review, after a recurring failure, or when a workaro
 - Applicable architecture and reuse — Git tracks accepted task state and work provenance. The hosted controller produces a reviewable plan and verification receipt.
 - Approval and implementation status — Verified for development-branch events. Unattended AI worker launch remains an M8 gate.
 - Evidence — [Hosted controller run](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46298580033).
+
+## PACE-L007 · Check unattended work against the Git contract
+
+- Project and date — PACE, November 29, 2026.
+- Problem and root cause — A background task can report completion before its result is checked against the approved branch, base commit, and writable scope.
+- Successful solution — Match the completed Work record to a fetched Git commit, verify the worker's changes and independent sources, and record acceptance after integrating the exact result.
+- Applicable architecture and reuse — Work executes the scoped assignment. Git preserves the worker result and PACE records its integration and required checks.
+- Approval and implementation status — Verified for one unattended run. Recurring queue dispatch and automatic advancement remain open.
+- Evidence — [Background worker pilot](../state/development.md#verified-background-worker-pilot).

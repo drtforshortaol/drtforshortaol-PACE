@@ -2,7 +2,7 @@
 
 Updated November 29, 2026. Target branch `main`. Work proceeds on `dev/pace-v0.1-foundation-20261109` in [draft PR #1](https://github.com/drtforshortaol/drtforshortaol-PACE/pull/1). PASS is on for the approved development scope. Owner release authorization is pending.
 
-The expanded-scope estimate moved from **about 55% to about 60%** after hosted deterministic controller execution and reproducible worker receipt verification. Milestone acceptance gates below have no numerical weights yet.
+The expanded-scope estimate moved from **about 60% to about 65%** after the unattended worker pilot produced a scoped commit and the controller accepted it. Milestone acceptance gates below have no numerical weights yet.
 
 | Milestone | Acceptance gate | Status |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ The expanded-scope estimate moved from **about 55% to about 60%** after hosted d
 | M5 — RDE and AGE | Validate research exchange and evidence tracking, ownership, and dependency boundaries. | Complete for the current controller. Hierarchical ownership, scoped worker grants, and durable RDE review and correction history passed hosted validation. |
 | M6 — Building Blocks | Verify registry authority and implement discovery, registration, compatibility, and dependency tracking. | In progress. The [provisional PACE registry](../building-blocks/registry.json) supports discovery, registration, exact compatibility targets, and dependency checks. Registry authority and approval remain open. |
 | M7 — Worker coordination | Execute independent worker contracts on isolated branches and validate integration. | Complete for operator-launched workers. Both pilot results passed scope and integration checks, with durable acceptance records. |
-| M8 — Autonomous execution | Verify approved event-driven or scheduled execution, cost controls, and persistent progress between sessions. | In progress. Development-branch pushes run the deterministic controller. A one-time unattended Work run produced a verified worker commit. Acceptance and automatic progression are tracked separately. |
+| M8 — Autonomous execution | Verify approved event-driven or scheduled execution, cost controls, and persistent progress between sessions. | In progress. Development-branch pushes run the deterministic controller. A one-time unattended Work run produced a scoped commit that the controller verified, integrated, and accepted. Recurring dispatch and automatic advancement remain open. |
 | M9 — Pilot and release | Validate both pilot assignments and recovery, obtain release approval, verify deployment, and archive it. | Pending. |
 
 ## Validation evidence and resumption
@@ -109,6 +109,12 @@ the evidence. The two earlier hosted controller runs each reverified two
 accepted worker receipts and uploaded a receipt artifact.
 [Worker observation](../research/m8-worker/runner-observation.md)
 
-This verifies a bounded unattended worker launch. Recurring dispatch from the
-queue and automatic advancement after worker completion still require a
-repeatable end-to-end test.
+The result was integrated in `63e08c888530f7d0318d428608fb1470faad6b7c`
+as a descendant of the worker commit. PACE recorded both required checks in
+the accepted task, and the local controller reverified all three accepted
+results from their pinned Git commits. All 54 local tests passed.
+[Integration commit](https://github.com/drtforshortaol/drtforshortaol-PACE/commit/63e08c888530f7d0318d428608fb1470faad6b7c) ·
+[Accepted tasks](tasks.json)
+
+The one-time run is complete. Recurring dispatch from the queue and automatic
+advancement after worker completion still require an end-to-end test.
