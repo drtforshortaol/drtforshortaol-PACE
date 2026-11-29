@@ -14,7 +14,7 @@ The expanded-scope estimate moved from **about 55% to about 60%** after hosted d
 | M5 — RDE and AGE | Validate research exchange and evidence tracking, ownership, and dependency boundaries. | Complete for the current controller. Hierarchical ownership, scoped worker grants, and durable RDE review and correction history passed hosted validation. |
 | M6 — Building Blocks | Verify registry authority and implement discovery, registration, compatibility, and dependency tracking. | In progress. The [provisional PACE registry](../building-blocks/registry.json) supports discovery, registration, exact compatibility targets, and dependency checks. Registry authority and approval remain open. |
 | M7 — Worker coordination | Execute independent worker contracts on isolated branches and validate integration. | Complete for operator-launched workers. Both pilot results passed scope and integration checks, with durable acceptance records. |
-| M8 — Autonomous execution | Verify approved event-driven or scheduled execution, cost controls, and persistent progress between sessions. | In progress. Development-branch pushes now run the deterministic controller in GitHub Actions. An unattended AI launcher and end-to-end background task progression remain open. |
+| M8 — Autonomous execution | Verify approved event-driven or scheduled execution, cost controls, and persistent progress between sessions. | In progress. Development-branch pushes run the deterministic controller. A one-time unattended Work run produced a verified worker commit. Acceptance and automatic progression are tracked separately. |
 | M9 — Pilot and release | Validate both pilot assignments and recovery, obtain release approval, verify deployment, and archive it. | Pending. |
 
 ## Validation evidence and resumption
@@ -43,8 +43,7 @@ publishing the corresponding GitHub branches.
 A fresh checkout confirmed that [integration commit `e61ed36`](https://github.com/drtforshortaol/drtforshortaol-PACE/commit/e61ed3656e54134e760c01e0ddfba9cffbd7a303)
 contains both worker commits as parents and preserves their scoped output.
 Both contract results were accepted against that commit. [Hosted integration validation](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46297791419)
-passed. This was a live, operator-launched demonstration. Progress between
-sessions remains an M8 acceptance criterion.
+passed. This was a live, operator-launched demonstration.
 
 The controller reproduced the pinned Dining baseline's guest/offline test
 failure at its record-count assertion. It expects 208 records and the data
@@ -66,7 +65,7 @@ catalog or approval decision before promoting records.
 ## M8 feasibility evidence
 
 - GitHub scheduled workflows run from the default branch and may be delayed. A PACE schedule on the existing repository would require default-branch approval. MBA Nearby Dining provides a precedent for a scheduled deterministic audit with verified hosted runs. [GitHub schedule documentation](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) · [Dining example run](https://github.com/drtforshortaol/MBA-nearby-dining/actions/runs/46293470163)
-- The Codex GitHub Action documents API-key authentication. OpenAI restricts the documented ChatGPT-managed runner credential procedure to non-public repositories. PACE's public repository still needs an approved worker launch mechanism and scoped permissions. Codex Cloud can run a started task while the user's computer is asleep. An unattended PACE queue still needs a verified trigger, worker limits, and durable completion records. [Codex GitHub Action](https://learn.chatgpt.com/docs/github-action) · [Non-interactive authentication](https://learn.chatgpt.com/docs/non-interactive-mode#authenticate-in-automation) · [Codex Cloud](https://learn.chatgpt.com/docs/cloud)
+- The Codex GitHub Action documents API-key authentication. OpenAI restricts the documented ChatGPT-managed runner credential procedure to non-public repositories. PACE's public repository uses scoped Work access for the one-time pilot below. Codex Cloud can run a started task while the user's computer is asleep. An unattended PACE queue still needs a verified trigger, worker limits, and durable completion records. [Codex GitHub Action](https://learn.chatgpt.com/docs/github-action) · [Non-interactive authentication](https://learn.chatgpt.com/docs/non-interactive-mode#authenticate-in-automation) · [Codex Cloud](https://learn.chatgpt.com/docs/cloud)
 
 - The development-branch push workflow uses a standard GitHub-hosted runner and
   read-only repository permissions. It executes a deterministic planning and
@@ -78,9 +77,8 @@ catalog or approval decision before promoting records.
   [GitHub push events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#push) ·
   [GitHub Actions billing](https://docs.github.com/en/actions/concepts/billing-and-usage)
 - ChatGPT Work supports scoped GitHub pull-request triggers for eligible Plus
-  accounts. This is a possible existing-subscription trigger. PACE still needs
-  proof that a triggered task can launch an isolated coding worker, apply the
-  required permissions and usage limits, and return durable completion evidence.
+  accounts. This is a possible existing-subscription trigger. Pull-request-based dispatch still needs its own execution proof and
+  usage limits. The pilot below used a one-time Work task.
   [Event-triggered Work tasks](https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt)
 
 ### Verified development-branch execution
@@ -95,7 +93,22 @@ A fresh detached checkout reproduced the exact JSON SHA-256
 [Validation run 46298585360](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46298585360)
 passed all 54 tests.
 
-The next M8 acceptance gate is a scoped unattended AI worker launch that
-persists a real result for the controller to reverify. The hosted controller
-run operates on approved Git snapshots and yields planning and verification
-evidence. The runtime still awaits an unattended AI launcher.
+### Verified background worker pilot
+
+On November 29, 2026, a one-time ChatGPT Work task independently executed
+`PACE-M8-R01` under PASS ON. The controller inspected the completed Work
+record and independently fetched the same Git commit it reported. The
+commit time fell within the Work execution window. The worker used the
+pinned base `eebc73d4450685fba9e6c17c14be90df923e38a9` and changed only
+`research/m8-worker/runner-observation.md` on `workers/PACE-M8-R01`.
+[Worker commit](https://github.com/drtforshortaol/drtforshortaol-PACE/commit/4b931684e3af4a7ea1fd7a89efcb8db251b69856)
+
+The controller verified the Git history against the contract and separately
+checked both GitHub job logs and artifact records. The observation matches
+the evidence. The two earlier hosted controller runs each reverified two
+accepted worker receipts and uploaded a receipt artifact.
+[Worker observation](../research/m8-worker/runner-observation.md)
+
+This verifies a bounded unattended worker launch. Recurring dispatch from the
+queue and automatic advancement after worker completion still require a
+repeatable end-to-end test.

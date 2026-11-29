@@ -111,4 +111,5 @@ python -m pace.runner --output /tmp/pace-controller-receipt.json
 
 Use PASS OFF in the committed state to suspend execution. The output is a
 reviewable proposal. The tracked queue remains the authority for task state,
-and worker launch is an operator step until an unattended launcher is verified.
+and the controller accepts worker results after review. A one-time ChatGPT Work
+pilot verified a scoped unattended launch. See the [development record](state/development.md#verified-background-worker-pilot).
