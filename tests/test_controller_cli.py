@@ -96,6 +96,54 @@ class ControllerCLITests(unittest.TestCase):
         summary = json.loads(self.run_cli("summary").stdout)
         self.assertEqual(summary["counts"]["assigned"], 2)
 
+    def test_pass_pause_persists_and_resume_assigns_tasks(self):
+        original = self.task_path.read_bytes()
+        self.assertTrue(json.loads(self.run_cli("pass-status").stdout)["enabled"])
+        self.run_cli("pass-off")
+        self.assertFalse(json.loads(self.run_cli("pass-status").stdout)["enabled"])
+        paused = json.loads(self.run_cli("cycle").stdout)
+        self.assertEqual(paused["before"], paused["after"])
+        self.assertEqual(self.task_path.read_bytes(), original)
+        self.assertFalse(self.report_path.exists())
+
+        self.run_cli("pass-on")
+        resumed = json.loads(self.run_cli("cycle").stdout)
+        self.assertEqual(resumed["after"]["assigned"], 2)
+
+    def test_cycle_leaves_task_with_unresolved_authorization_ready(self):
+        tasks = load(self.task_path)
+        tasks[0]["blocked_on"] = "authorization"
+        write_json(self.task_path, tasks)
+
+        result = json.loads(self.run_cli("cycle").stdout)
+        self.assertEqual(result["assignments"], [{"id": "DEMO-B", "worker": "B"}])
+        self.assertEqual(load(self.task_path)[0]["status"], "ready")
+        status = json.loads(self.run_cli("pass-status").stdout)
+        self.assertEqual(status["interruptions"], [{"id": "DEMO-A", "reason": "authorization"}])
+
+    def test_malformed_pass_state_stops_assignment_and_validation(self):
+        original = self.task_path.read_bytes()
+        (self.state_dir / "pass.json").write_text('{"enabled": "false"}', encoding="utf-8")
+        for action in ("cycle", "validate"):
+            with self.subTest(action=action):
+                result = self.run_cli(action, check=False)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("boolean enabled value", result.stderr)
+        self.assertEqual(self.task_path.read_bytes(), original)
+
+    def test_optimized_python_enforces_assignment_ownership(self):
+        tasks = load(self.task_path)
+        tasks[0]["scope"] = "app/demo/"
+        write_json(self.task_path, tasks)
+        original = self.task_path.read_bytes()
+        command = self.command("cycle")
+        command.insert(1, "-O")
+
+        result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=20)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("scope outside worker ownership", result.stderr)
+        self.assertEqual(self.task_path.read_bytes(), original)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -15,6 +15,8 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 TASK_STATUSES = ("ready", "assigned", "completed", "failed")
+INTERRUPTION_REASONS = ("information", "authorization", "access")
+PASS_CHANGES = {"pass": True, "pass-on": True, "pass-off": False}
 
 def load(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
@@ -70,36 +72,88 @@ def task_assignments(tasks):
     ]
 
 
+def pass_enabled(path):
+    try:
+        state = load(path)
+    except FileNotFoundError:
+        return True
+    if not isinstance(state, dict) or not isinstance(state.get("enabled"), bool):
+        raise ValueError("pass.json must contain a boolean enabled value")
+    return state["enabled"]
+
+
+def pass_status(enabled, tasks):
+    return {
+        "enabled": enabled,
+        "interruptions": [
+            {"id": task["id"], "reason": task["blocked_on"]}
+            for task in tasks
+            if task["status"] in ("ready", "assigned") and task.get("blocked_on")
+        ],
+    }
+
+
 def within(path, prefix):
     prefix = prefix.rstrip("/")
     return path.rstrip("/") == prefix or path.startswith(prefix + "/")
 
+
+def require(condition, message):
+    if not condition:
+        raise AssertionError(message)
+
+
 def validate(config, tasks):
-    assert config["production_writes_allowed"] is False
-    assert len({t["id"] for t in tasks}) == len(tasks), "duplicate IDs"
+    require(config["production_writes_allowed"] is False, "prototype allows development only")
+    require(len({t["id"] for t in tasks}) == len(tasks), "duplicate IDs")
     ownership = load(ROOT / "config/ownership.json")
     active = []
-    for t in tasks:
-        assert t["status"] in TASK_STATUSES
-        assert t["module"] in config["modules"]
-        assert t["scope"] and not t["scope"].startswith("/") and ".." not in Path(t["scope"]).parts
-        if t["worker"]:
-            assert t["worker"] in config["workers"]
-            assert any(within(t["scope"], p) for p in ownership["worker_" + t["worker"]])
-        if t["status"] == "completed":
-            assert t.get("evidence"), "completed tasks require evidence"
-        if t["status"] == "assigned":
-            assert all(not within(t["scope"], a["scope"]) and not within(a["scope"], t["scope"]) for a in active), "scope overlap"
-            active.append(t)
+    for task in tasks:
+        status, scope = task["status"], task["scope"]
+        require(status in TASK_STATUSES, "invalid task status")
+        require(task["module"] in config["modules"], "unknown task module")
+        require(
+            "\\" not in scope and all(part not in ("", ".", "..") for part in scope.removesuffix("/").split("/")),
+            "task scope must be a repository-relative path",
+        )
+        worker = task["preferred_worker"] if status == "ready" else task["worker"]
+        if worker or status in ("ready", "assigned"):
+            require(worker in config["workers"], "unknown task worker")
+            require(any(within(scope, prefix) for prefix in ownership["worker_" + worker]), "scope outside worker ownership")
+        blocked_on = task.get("blocked_on")
+        require(blocked_on is None or blocked_on in INTERRUPTION_REASONS, "unknown interruption reason")
+        if status == "completed":
+            require(task.get("evidence"), "completed tasks require evidence")
+        if status == "assigned":
+            require(
+                all(not within(scope, other) and not within(other, scope) for other in active),
+                "scope overlap",
+            )
+            active.append(scope)
     return True
 
-def cycle(config, tasks):
+
+def cycle(config, tasks, *, enabled=True):
+    validate(config, tasks)
     before = task_counts(tasks)
+    if not enabled:
+        return {
+            "before": before,
+            "after": before.copy(),
+            "assignments": task_assignments(tasks),
+            "note": "PASS is off. Assignment suspended.",
+        }
     occupied = {t["worker"] for t in tasks if t["status"] == "assigned"}
     for worker in config["workers"]:
         if worker in occupied:
             continue
-        candidates = sorted((t for t in tasks if t["status"] == "ready" and t["preferred_worker"] == worker), key=lambda t: (-t["priority"], t["id"]))
+        candidates = sorted(
+            (
+                task for task in tasks
+                if task["status"] == "ready" and task["preferred_worker"] == worker and not task.get("blocked_on")
+            ),
+            key=lambda task: (-task["priority"], task["id"]),
+        )
         for t in candidates:
             if any(within(t["scope"], a["scope"]) or within(a["scope"], t["scope"]) for a in tasks if a["status"] == "assigned"):
                 continue
@@ -148,7 +202,9 @@ def transition(config, tasks, task_id, outcome, evidence):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["cycle", "status", "summary", "validate", "complete", "fail"])
+    parser.add_argument(
+        "action", choices=["cycle", "status", "summary", "validate", "complete", "fail", *PASS_CHANGES, "pass-status"],
+    )
     parser.add_argument("--task")
     parser.add_argument("--evidence")
     parser.add_argument(
@@ -157,19 +213,33 @@ def main():
     args = parser.parse_args()
     config = load(ROOT / "config/project.json")
     path = args.state_dir / "tasks.json"
-    mutates_tasks = args.action in ("cycle", "complete", "fail")
-    with task_lock(path) if mutates_tasks else nullcontext():
+    pass_path = args.state_dir / "pass.json"
+    uses_lock = args.action in ("cycle", "complete", "fail", *PASS_CHANGES)
+    with task_lock(path) if uses_lock else nullcontext():
         tasks = load(path)
-        validate(config, tasks)
-        assert validate_finding(load(ROOT / "research/example-finding.json"), load(ROOT / "research/contract.v0.1.json"))
+        try:
+            validate(config, tasks)
+            validate_finding(load(ROOT / "research/example-finding.json"), load(ROOT / "research/contract.v0.1.json"))
+            if args.action in ("cycle", "pass-status", "validate"):
+                enabled = pass_enabled(pass_path)
+        except (AssertionError, ValueError) as exc:
+            parser.error(str(exc))
+        mutates_tasks = args.action in ("complete", "fail")
         if args.action == "cycle":
-            result = cycle(config, tasks)
+            result = cycle(config, tasks, enabled=enabled)
+            mutates_tasks = enabled
         elif args.action in ("complete", "fail"):
             outcome = "completed" if args.action == "complete" else "failed"
             try:
                 result = transition(config, tasks, args.task, outcome, args.evidence)
             except ValueError as exc:
                 parser.error(str(exc))
+        elif args.action in PASS_CHANGES:
+            enabled = PASS_CHANGES[args.action]
+            write_json(pass_path, {"enabled": enabled})
+            result = pass_status(enabled, tasks)
+        elif args.action == "pass-status":
+            result = pass_status(enabled, tasks)
         elif args.action == "summary":
             result = {"counts": task_counts(tasks), "assignments": task_assignments(tasks)}
         elif args.action == "status":
@@ -179,7 +249,7 @@ def main():
 
         if mutates_tasks:
             write_json(path, tasks)
-        if args.action == "cycle":
+        if args.action == "cycle" and mutates_tasks:
             # A report write failure cannot undo the committed task snapshot.
             try:
                 write_json(args.state_dir / "reports.json", result)

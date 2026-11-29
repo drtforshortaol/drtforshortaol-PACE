@@ -33,3 +33,13 @@ Add a record at a milestone review, after a recurring failure, or when a workaro
 - Recommended PACE improvement — Verify integrated outputs against the requirements of each audience and use actual device evidence for device-specific behavior.
 - Approval and implementation status — Adopted as a general workflow rule in PACE. The Hub test implementation belongs to the Hub project.
 - Evidence — [Integration findings](https://github.com/drtforshortaol/drtforshortaol-PACE/blob/020d4c1d7a88609369b0004962e2daf10b595c98/rcl/hub-v2-integration-findings.md) · [Controller cycle 008](https://github.com/drtforshortaol/drtforshortaol-PACE/blob/f5f82f2b25c45cc7ab2a2beeb0d6d2c33700070c/rcl/cycle-008.md).
+
+## PACE-L003 · Preserve task state when reporting fails
+
+- Project and date — PACE, November 29, 2026.
+- Problem and root cause — The controller derived its cycle report from task state. An update could overwrite another process's work or leave a partial snapshot.
+- Successful solution and unsuccessful approaches — Serialize writes across CLI processes and atomically replace the authoritative snapshot. Keep progress queries available from that snapshot when writing the derived report fails.
+- Applicable architecture and reuse — The controller owns task state. Consumers can regenerate a report from the current authoritative data. The storage pattern is a reusable candidate.
+- Recommended PACE improvement — Exercise interrupted writes and concurrent updates using isolated task data.
+- Approval and implementation status — Implemented and verified in the controller prototype.
+- Evidence — [Controller verification run](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46295026041).

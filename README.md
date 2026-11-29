@@ -24,3 +24,11 @@ command assigns ready tasks. Record a reviewed outcome with
 `tasks.json` is the current snapshot. `reports.json` holds the last saved
 cycle report. Use `summary` to read current counts from the task snapshot.
 A cycle can regenerate the report from current tasks after a failed report write.
+
+PASS starts enabled. Use `python -m pace.controller pass-status` to check
+the mode and interruptions. Use `pass-off` to suspend assignments and
+`pass-on` (or `pass`) to resume them on the next cycle. The controller
+persists the switch in `pass.json` beside the task snapshot. A task can
+declare `"blocked_on": "information"`, `"authorization"`, or `"access"`.
+Clear the field after the requirement is met. Other eligible tasks can
+continue.
