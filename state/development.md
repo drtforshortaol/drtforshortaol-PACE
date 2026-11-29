@@ -2,7 +2,7 @@
 
 Updated November 29, 2026. Target branch `main`. Work proceeds on `dev/pace-v0.1-foundation-20261109` in [draft PR #1](https://github.com/drtforshortaol/drtforshortaol-PACE/pull/1). PASS is on for the approved development scope. Owner release authorization is pending.
 
-The expanded-scope estimate moved from **about 45% to about 50%** after verified AGE and RDE integration and the provisional Building Blocks implementation. Milestone acceptance gates below have no numerical weights yet.
+The expanded-scope estimate moved from **about 50% to about 55%** after the isolated worker execution and verified integration milestone. Milestone acceptance gates below have no numerical weights yet.
 
 | Milestone | Acceptance gate | Status |
 | --- | --- | --- |
@@ -13,8 +13,8 @@ The expanded-scope estimate moved from **about 45% to about 50%** after verified
 | M4 — PASS | Enforce on/off, approved progression, interruption, and authorization boundaries. | Complete for deterministic assignment. Hosted pause, resume, and authorization tests passed. |
 | M5 — RDE and AGE | Validate research exchange and evidence tracking, ownership, and dependency boundaries. | Complete for the current controller. Hierarchical ownership, scoped worker grants, and durable RDE review and correction history passed hosted validation. |
 | M6 — Building Blocks | Verify registry authority and implement discovery, registration, compatibility, and dependency tracking. | In progress. The [provisional PACE registry](../building-blocks/registry.json) supports discovery, registration, exact compatibility targets, and dependency checks. Registry authority and approval remain open. |
-| M7 — Worker coordination | Execute independent worker contracts on isolated branches and validate integration. | In progress. Two isolated pilot branches delivered scoped work. Integration and acceptance checks are in progress. |
-| M8 — Autonomous execution | Verify approved event-driven or scheduled execution, cost controls, and persistent progress between sessions. | Pending. |
+| M7 — Worker coordination | Execute independent worker contracts on isolated branches and validate integration. | Complete for operator-launched workers. Both pilot results passed scope and integration checks, with durable acceptance records. |
+| M8 — Autonomous execution | Verify approved event-driven or scheduled execution, cost controls, and persistent progress between sessions. | Next. An approved unattended worker launcher and verified background run are required. |
 | M9 — Pilot and release | Validate both pilot assignments and recovery, obtain release approval, verify deployment, and archive it. | Pending. |
 
 ## Validation evidence and resumption
@@ -26,7 +26,7 @@ The expanded-scope estimate moved from **about 45% to about 50%** after verified
 - PASS persists its paused state across CLI invocations, skips assignments with recorded blockers, and enforces the development-only ownership boundary. All 23 tests passed on PASS revision `2fe9dac2a42d11d0abd8993e21b5a7ce091ced73` in [run 46295245525](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46295245525).
 - M5 now validates declared dependencies and accepts an optional read-only batch of RDE records. The [baseline GitHub run](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46295444177) passed 25 tests. The M5 integration now enforces hierarchical authorities and explicit worker-to-module grants in the normal controller workflow. The RDE review CLI appends evidence-bearing events, retains original sources, and safely handles retries. All 41 tests passed on revision `3c7f4869dc77091a3f2df41917ce546b613a8a6b` in [GitHub run 46296213096](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46296213096). Review evidence was synthetic. Independent workers developed the two changes in isolated local worktrees and the controller integrated them in the development branch.
 - The Building Blocks CLI returns compatible candidates and checks exact dependency versions and approval declarations. The two initial candidates link to the M5 source revision and hosted validation. The [M6 GitHub run](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46296451585) passed all 45 tests. Registry entries remain provisional while authority is investigated.
-- [Task state](tasks.json) is authoritative for assignments and [reports](reports.json) contains the prototype cycle snapshot. The pilot items are `EATERY-R01` (sourced restaurant audit) and `EATERY-T01` (non-destructive basket test plan). The MBA Nearby Dining `main` ref was `b74082f654dd866bedfafe1c6301b150f25515b2` and the historical `qc/integrated-test-20261108` ref was `0774b38836cb55497dc77601efd3e3a8481da925` at inspection. Both refs were rechecked before the pilot work and still pointed to the recorded revisions.
+- [Task state](tasks.json) is authoritative for assignments and [reports](reports.json) contains the prototype cycle snapshot. The pilot items are `EATERY-R01` (sourced restaurant audit) and `EATERY-T01` (non-destructive basket test plan). Both deliverables are accepted in the task snapshot. The MBA Nearby Dining `main` ref was `b74082f654dd866bedfafe1c6301b150f25515b2` and the historical `qc/integrated-test-20261108` ref was `0774b38836cb55497dc77601efd3e3a8481da925` at inspection. Both refs were rechecked before the pilot work and still pointed to the recorded revisions.
 
 ## M7 worker evidence
 
@@ -39,6 +39,12 @@ publishing the corresponding GitHub branches.
 | --- | --- | --- |
 | EATERY-R01 | `research/eatery-audit/` | [One-record audit](../research/eatery-audit/EATERY-R01.md) · [Worker branch commit](https://github.com/drtforshortaol/drtforshortaol-PACE/commit/51205b85f2b5054d2c945342914bc979f47b6bac) |
 | EATERY-T01 | `app/eatery-tests/` | [Share Basket test plan](../app/eatery-tests/share-basket-test-plan.md) · [Worker branch commit](https://github.com/drtforshortaol/drtforshortaol-PACE/commit/4a7727839826ed47b290ad459c26456f0d7b089e) |
+
+A fresh checkout confirmed that [integration commit `e61ed36`](https://github.com/drtforshortaol/drtforshortaol-PACE/commit/e61ed3656e54134e760c01e0ddfba9cffbd7a303)
+contains both worker commits as parents and preserves their scoped output.
+Both contract results were accepted against that commit. [Hosted integration validation](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46297791419)
+passed. This was a live, operator-launched demonstration. Progress between
+sessions remains an M8 acceptance criterion.
 
 The controller reproduced the pinned Dining baseline's guest/offline test
 failure at its record-count assertion. It expects 208 records and the data

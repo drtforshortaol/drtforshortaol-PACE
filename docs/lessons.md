@@ -53,3 +53,13 @@ Add a record at a milestone review, after a recurring failure, or when a workaro
 - Recommended PACE improvement — Record a verified registry location and reuse approvals in version control when available.
 - Approval and implementation status — Candidate discovery and registration are implemented. Registry authority is open.
 - Evidence — [PASS reuse requirements](specification.md#building-blocks) · [Registry](../building-blocks/registry.json).
+
+## PACE-L005 · Verify the complete worker branch history
+
+- Project and date — PACE and MBA Nearby Dining pilot, November 29, 2026.
+- Problem and root cause — A net diff can hide an out-of-scope edit that a worker later reverted. Integration can also alter reviewed content.
+- Successful solution — Pin the worker base, check each commit's changed paths, and confirm the integration contains the worker commit and unchanged scoped content. Keep check references in the accepted task record.
+- Applicable architecture and reuse — AGE owns worker scope declarations. The controller owns acceptance and integration evidence.
+- Recommended PACE improvement — Distinguish live operator-launched workers, background execution, and deployment when reporting progress.
+- Approval and implementation status — Implemented and verified for both pilot contracts. Background execution remains open.
+- Evidence — [Integrated pilot branches](https://github.com/drtforshortaol/drtforshortaol-PACE/commit/e61ed3656e54134e760c01e0ddfba9cffbd7a303).

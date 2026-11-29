@@ -5,10 +5,10 @@
     "scope": "research/eatery-audit/",
     "preferred_worker": "A",
     "worker": "A",
-    "status": "assigned",
+    "status": "completed",
     "priority": 10,
     "acceptance": "Sourced audit of one restaurant; no production writes.",
-    "evidence": null,
+    "evidence": "Git integration e61ed3656e54134e760c01e0ddfba9cffbd7a303",
     "worker_contract": {
       "version": "1.0",
       "id": "EATERY-R01",
@@ -21,6 +21,19 @@
       "required_checks": [
         "source-review"
       ]
+    },
+    "worker_result": {
+      "task": "EATERY-R01",
+      "branch": "workers/EATERY-R01",
+      "base": "b62763fbded1fc178b6db17a347f30c3b68bc4e1",
+      "head": "51205b85f2b5054d2c945342914bc979f47b6bac",
+      "paths": [
+        "research/eatery-audit/EATERY-R01.md"
+      ],
+      "integration": "e61ed3656e54134e760c01e0ddfba9cffbd7a303",
+      "checks": {
+        "source-review": "https://github.com/drtforshortaol/drtforshortaol-PACE/blob/e61ed3656e54134e760c01e0ddfba9cffbd7a303/research/eatery-audit/EATERY-R01.md"
+      }
     }
   },
   {
@@ -29,10 +42,10 @@
     "scope": "app/eatery-tests/",
     "preferred_worker": "B",
     "worker": "B",
-    "status": "assigned",
+    "status": "completed",
     "priority": 10,
     "acceptance": "Non-destructive test plan for basket; no production writes.",
-    "evidence": null,
+    "evidence": "Git integration e61ed3656e54134e760c01e0ddfba9cffbd7a303",
     "worker_contract": {
       "version": "1.0",
       "id": "EATERY-T01",
@@ -45,6 +58,19 @@
       "required_checks": [
         "baseline-check"
       ]
+    },
+    "worker_result": {
+      "task": "EATERY-T01",
+      "branch": "workers/EATERY-T01",
+      "base": "b62763fbded1fc178b6db17a347f30c3b68bc4e1",
+      "head": "4a7727839826ed47b290ad459c26456f0d7b089e",
+      "paths": [
+        "app/eatery-tests/share-basket-test-plan.md"
+      ],
+      "integration": "e61ed3656e54134e760c01e0ddfba9cffbd7a303",
+      "checks": {
+        "baseline-check": "https://github.com/drtforshortaol/drtforshortaol-PACE/blob/e61ed3656e54134e760c01e0ddfba9cffbd7a303/app/eatery-tests/share-basket-test-plan.md#baseline-checks-completed"
+      }
     }
   }
 ]
