@@ -1,15 +1,21 @@
 {
   "before": {
-    "ready": 2,
+    "ready": 1,
     "assigned": 0,
-    "completed": 0,
+    "completed": 2,
     "failed": 0
   },
   "after": {
     "ready": 0,
-    "assigned": 2,
-    "completed": 0,
+    "assigned": 1,
+    "completed": 2,
     "failed": 0
   },
-  "note": "Local prototype assignment demonstration; no autonomous workers executed."
+  "assignments": [
+    {
+      "id": "PACE-M8-R01",
+      "worker": "A"
+    }
+  ],
+  "note": "Assignments only; no agents executed."
 }

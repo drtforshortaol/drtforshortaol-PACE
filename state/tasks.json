@@ -72,5 +72,30 @@
         "baseline-check": "https://github.com/drtforshortaol/drtforshortaol-PACE/blob/e61ed3656e54134e760c01e0ddfba9cffbd7a303/app/eatery-tests/share-basket-test-plan.md#baseline-checks-completed"
       }
     }
+  },
+  {
+    "id": "PACE-M8-R01",
+    "module": "rde",
+    "scope": "research/m8-worker/",
+    "preferred_worker": "A",
+    "worker": "A",
+    "status": "assigned",
+    "priority": 10,
+    "acceptance": "Compare two hosted PACE controller runs and archive a sourced observation in runner-observation.md. Keep all writes within this worker branch and scope.",
+    "evidence": null,
+    "worker_contract": {
+      "version": "1.0",
+      "id": "PACE-M8-R01",
+      "worker": "A",
+      "module": "rde",
+      "scope": "research/m8-worker/",
+      "acceptance": "Compare two hosted PACE controller runs and archive a sourced observation in runner-observation.md. Keep all writes within this worker branch and scope.",
+      "branch": "workers/PACE-M8-R01",
+      "base": "eebc73d4450685fba9e6c17c14be90df923e38a9",
+      "required_checks": [
+        "background-run",
+        "source-review"
+      ]
+    }
   }
 ]
