@@ -2,7 +2,7 @@
 
 Updated November 29, 2026. Target branch `main`. Work proceeds on `dev/pace-v0.1-foundation-20261109` in [draft PR #1](https://github.com/drtforshortaol/drtforshortaol-PACE/pull/1). PASS is on for the approved development scope. Owner release authorization is pending.
 
-The expanded-scope estimate moved from **about 50% to about 55%** after the isolated worker execution and verified integration milestone. Milestone acceptance gates below have no numerical weights yet.
+The expanded-scope estimate moved from **about 55% to about 60%** after hosted deterministic controller execution and reproducible worker receipt verification. Milestone acceptance gates below have no numerical weights yet.
 
 | Milestone | Acceptance gate | Status |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ The expanded-scope estimate moved from **about 50% to about 55%** after the isol
 | M5 — RDE and AGE | Validate research exchange and evidence tracking, ownership, and dependency boundaries. | Complete for the current controller. Hierarchical ownership, scoped worker grants, and durable RDE review and correction history passed hosted validation. |
 | M6 — Building Blocks | Verify registry authority and implement discovery, registration, compatibility, and dependency tracking. | In progress. The [provisional PACE registry](../building-blocks/registry.json) supports discovery, registration, exact compatibility targets, and dependency checks. Registry authority and approval remain open. |
 | M7 — Worker coordination | Execute independent worker contracts on isolated branches and validate integration. | Complete for operator-launched workers. Both pilot results passed scope and integration checks, with durable acceptance records. |
-| M8 — Autonomous execution | Verify approved event-driven or scheduled execution, cost controls, and persistent progress between sessions. | In progress. A development-branch event runs the deterministic controller. Hosted verification and a separate unattended AI launcher remain open. |
+| M8 — Autonomous execution | Verify approved event-driven or scheduled execution, cost controls, and persistent progress between sessions. | In progress. Development-branch pushes now run the deterministic controller in GitHub Actions. An unattended AI launcher and end-to-end background task progression remain open. |
 | M9 — Pilot and release | Validate both pilot assignments and recovery, obtain release approval, verify deployment, and archive it. | Pending. |
 
 ## Validation evidence and resumption
@@ -73,7 +73,8 @@ catalog or approval decision before promoting records.
   receipt-verification pass from the checked-in snapshot, then uploads its
   results as an Actions artifact. PASS mode is checked in the same snapshot.
   Commit history remains authoritative for task state, and the run performs no
-  automatic promotion of proposals. Record the hosted run and artifact once verified.
+  automatic promotion of proposals. Runs have a five-minute timeout, serialize
+  by branch, and retain the receipt artifact for 30 days.
   [GitHub push events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#push) ·
   [GitHub Actions billing](https://docs.github.com/en/actions/concepts/billing-and-usage)
 - ChatGPT Work supports scoped GitHub pull-request triggers for eligible Plus
@@ -81,3 +82,20 @@ catalog or approval decision before promoting records.
   proof that a triggered task can launch an isolated coding worker, apply the
   required permissions and usage limits, and return durable completion evidence.
   [Event-triggered Work tasks](https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt)
+
+### Verified development-branch execution
+
+[Run 46298580033](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46298580033)
+was triggered by a push to the development branch at commit
+`bc4c1c69e43596fbd5dcd2285d1b3f750099c70c`. The job recorded PASS ON, zero
+new assignments, and two reverified worker results. It uploaded the
+`pace-controller-receipt` artifact and completed the tracked state comparison.
+A fresh detached checkout reproduced the exact JSON SHA-256
+`6d8a43898be58186b16610f3f02aad7a3fdb68e0a79a01369c3f393b0939ea07`.
+[Validation run 46298585360](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46298585360)
+passed all 54 tests.
+
+The next M8 acceptance gate is a scoped unattended AI worker launch that
+persists a real result for the controller to reverify. The hosted controller
+run operates on approved Git snapshots and yields planning and verification
+evidence. The runtime still awaits an unattended AI launcher.

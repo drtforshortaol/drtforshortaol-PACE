@@ -63,3 +63,12 @@ Add a record at a milestone review, after a recurring failure, or when a workaro
 - Recommended PACE improvement — Distinguish live operator-launched workers, background execution, and deployment when reporting progress.
 - Approval and implementation status — Implemented and verified for both pilot contracts. Background execution remains open.
 - Evidence — [Integrated pilot branches](https://github.com/drtforshortaol/drtforshortaol-PACE/commit/e61ed3656e54134e760c01e0ddfba9cffbd7a303).
+
+## PACE-L006 · Reproduce a hosted controller result from Git
+
+- Project and date — PACE, November 29, 2026.
+- Problem and root cause — A hosted checkout can lack local worker branches. Branch tips can also advance after a result was accepted.
+- Successful solution — Recheck the recorded worker and integration commits directly. Write the input commit and task digest into the run receipt and compare the receipt hash from a detached checkout.
+- Applicable architecture and reuse — Git tracks accepted task state and work provenance. The hosted controller produces a reviewable plan and verification receipt.
+- Approval and implementation status — Verified for development-branch events. Unattended AI worker launch remains an M8 gate.
+- Evidence — [Hosted controller run](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46298580033).
