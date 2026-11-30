@@ -1,0 +1,14 @@
+{
+  "task_grants": {
+    "A": {
+      "rde": [
+        "research/"
+      ]
+    },
+    "B": {
+      "controller": [
+        "app/"
+      ]
+    }
+  }
+}

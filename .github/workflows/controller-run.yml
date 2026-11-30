@@ -1,0 +1,42 @@
+name: PACE controller run
+
+on:
+  push:
+    branches:
+      - dev/pace-v0.1-foundation-20261109
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pace-controller-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  controller:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run controller and verify accepted results
+        env:
+          PACE_RECEIPT: ${{ runner.temp }}/pace-controller-receipt.json
+        run: |
+          python -m pace.runner --output "$PACE_RECEIPT"
+          sha256sum "$PACE_RECEIPT"
+          git diff --exit-code -- config state
+      - name: Retain the controller receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: pace-controller-receipt
+          path: ${{ runner.temp }}/pace-controller-receipt.json
+          if-no-files-found: error
+          retention-days: 30

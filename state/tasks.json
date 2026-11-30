@@ -1,0 +1,196 @@
+[
+  {
+    "id": "EATERY-R01",
+    "module": "rde",
+    "scope": "research/eatery-audit/",
+    "preferred_worker": "A",
+    "worker": "A",
+    "status": "completed",
+    "priority": 10,
+    "acceptance": "Sourced audit of one restaurant; no production writes.",
+    "evidence": "Git integration e61ed3656e54134e760c01e0ddfba9cffbd7a303",
+    "worker_contract": {
+      "version": "1.0",
+      "id": "EATERY-R01",
+      "worker": "A",
+      "module": "rde",
+      "scope": "research/eatery-audit/",
+      "acceptance": "Sourced audit of one restaurant; no production writes.",
+      "branch": "workers/EATERY-R01",
+      "base": "b62763fbded1fc178b6db17a347f30c3b68bc4e1",
+      "required_checks": [
+        "source-review"
+      ]
+    },
+    "worker_result": {
+      "task": "EATERY-R01",
+      "branch": "workers/EATERY-R01",
+      "base": "b62763fbded1fc178b6db17a347f30c3b68bc4e1",
+      "head": "51205b85f2b5054d2c945342914bc979f47b6bac",
+      "paths": [
+        "research/eatery-audit/EATERY-R01.md"
+      ],
+      "integration": "e61ed3656e54134e760c01e0ddfba9cffbd7a303",
+      "checks": {
+        "source-review": "https://github.com/drtforshortaol/drtforshortaol-PACE/blob/e61ed3656e54134e760c01e0ddfba9cffbd7a303/research/eatery-audit/EATERY-R01.md"
+      }
+    }
+  },
+  {
+    "id": "EATERY-T01",
+    "module": "controller",
+    "scope": "app/eatery-tests/",
+    "preferred_worker": "B",
+    "worker": "B",
+    "status": "completed",
+    "priority": 10,
+    "acceptance": "Non-destructive test plan for basket; no production writes.",
+    "evidence": "Git integration e61ed3656e54134e760c01e0ddfba9cffbd7a303",
+    "worker_contract": {
+      "version": "1.0",
+      "id": "EATERY-T01",
+      "worker": "B",
+      "module": "controller",
+      "scope": "app/eatery-tests/",
+      "acceptance": "Non-destructive test plan for basket; no production writes.",
+      "branch": "workers/EATERY-T01",
+      "base": "b62763fbded1fc178b6db17a347f30c3b68bc4e1",
+      "required_checks": [
+        "baseline-check"
+      ]
+    },
+    "worker_result": {
+      "task": "EATERY-T01",
+      "branch": "workers/EATERY-T01",
+      "base": "b62763fbded1fc178b6db17a347f30c3b68bc4e1",
+      "head": "4a7727839826ed47b290ad459c26456f0d7b089e",
+      "paths": [
+        "app/eatery-tests/share-basket-test-plan.md"
+      ],
+      "integration": "e61ed3656e54134e760c01e0ddfba9cffbd7a303",
+      "checks": {
+        "baseline-check": "https://github.com/drtforshortaol/drtforshortaol-PACE/blob/e61ed3656e54134e760c01e0ddfba9cffbd7a303/app/eatery-tests/share-basket-test-plan.md#baseline-checks-completed"
+      }
+    }
+  },
+  {
+    "id": "PACE-M8-R01",
+    "module": "rde",
+    "scope": "research/m8-worker/",
+    "preferred_worker": "A",
+    "worker": "A",
+    "status": "completed",
+    "priority": 10,
+    "acceptance": "Compare two hosted PACE controller runs and archive a sourced observation in runner-observation.md. Keep all writes within this worker branch and scope.",
+    "evidence": "Git integration 63e08c888530f7d0318d428608fb1470faad6b7c",
+    "worker_contract": {
+      "version": "1.0",
+      "id": "PACE-M8-R01",
+      "worker": "A",
+      "module": "rde",
+      "scope": "research/m8-worker/",
+      "acceptance": "Compare two hosted PACE controller runs and archive a sourced observation in runner-observation.md. Keep all writes within this worker branch and scope.",
+      "branch": "workers/PACE-M8-R01",
+      "base": "eebc73d4450685fba9e6c17c14be90df923e38a9",
+      "required_checks": [
+        "background-run",
+        "source-review"
+      ]
+    },
+    "worker_result": {
+      "task": "PACE-M8-R01",
+      "branch": "workers/PACE-M8-R01",
+      "base": "eebc73d4450685fba9e6c17c14be90df923e38a9",
+      "head": "4b931684e3af4a7ea1fd7a89efcb8db251b69856",
+      "paths": [
+        "research/m8-worker/runner-observation.md"
+      ],
+      "integration": "63e08c888530f7d0318d428608fb1470faad6b7c",
+      "checks": {
+        "background-run": "https://github.com/drtforshortaol/drtforshortaol-PACE/blob/63e08c888530f7d0318d428608fb1470faad6b7c/state/development.md#verified-background-worker-pilot",
+        "source-review": "https://github.com/drtforshortaol/drtforshortaol-PACE/blob/63e08c888530f7d0318d428608fb1470faad6b7c/research/m8-worker/runner-observation.md"
+      }
+    }
+  },
+  {
+    "id": "PACE-M8-R02",
+    "module": "rde",
+    "scope": "research/m8-dispatch/",
+    "preferred_worker": "A",
+    "worker": "A",
+    "status": "completed",
+    "priority": 10,
+    "acceptance": "Record the pinned GitHub Actions validation and controller observations for the bounded dispatch pilot in hosted-checks.md, with references and evidence limits.",
+    "evidence": "Git integration b959a612c1a65830a34c348cf0256ddc698afdfe",
+    "worker_contract": {
+      "version": "1.0",
+      "id": "PACE-M8-R02",
+      "worker": "A",
+      "module": "rde",
+      "scope": "research/m8-dispatch/",
+      "acceptance": "Record the pinned GitHub Actions validation and controller observations for the bounded dispatch pilot in hosted-checks.md, with references and evidence limits.",
+      "branch": "workers/PACE-M8-R02",
+      "base": "0dc22646ea3e6e1306d13eefc559b8ef2faae17e",
+      "required_checks": [
+        "background-run",
+        "source-review"
+      ]
+    },
+    "worker_result": {
+      "task": "PACE-M8-R02",
+      "branch": "workers/PACE-M8-R02",
+      "base": "0dc22646ea3e6e1306d13eefc559b8ef2faae17e",
+      "head": "3f4c6db3c95247e62419b356b896ec89b5d6ee2d",
+      "paths": [
+        "research/m8-dispatch/hosted-checks.md"
+      ],
+      "integration": "b959a612c1a65830a34c348cf0256ddc698afdfe",
+      "checks": {
+        "background-run": "https://github.com/drtforshortaol/drtforshortaol-PACE/pull/5",
+        "source-review": "https://github.com/drtforshortaol/drtforshortaol-PACE/blob/b959a612c1a65830a34c348cf0256ddc698afdfe/research/m8-dispatch/hosted-checks.md"
+      }
+    }
+  },
+  {
+    "id": "PACE-M8-D01",
+    "module": "controller",
+    "scope": "app/m8-dispatch/",
+    "preferred_worker": "B",
+    "worker": "B",
+    "status": "completed",
+    "priority": 10,
+    "acceptance": "Use the accepted research and the existing CLI regression test to document how to independently verify both dispatches in verification.md, with links and pending checks.",
+    "evidence": "Git integration bdc48fd412901addeb031d5fdae37bc33948e675",
+    "depends_on": [
+      "PACE-M8-R02"
+    ],
+    "worker_contract": {
+      "version": "1.0",
+      "id": "PACE-M8-D01",
+      "worker": "B",
+      "module": "controller",
+      "scope": "app/m8-dispatch/",
+      "acceptance": "Use the accepted research and the existing CLI regression test to document how to independently verify both dispatches in verification.md, with links and pending checks.",
+      "branch": "workers/PACE-M8-D01",
+      "base": "b959a612c1a65830a34c348cf0256ddc698afdfe",
+      "required_checks": [
+        "background-run",
+        "regression-review"
+      ]
+    },
+    "worker_result": {
+      "task": "PACE-M8-D01",
+      "branch": "workers/PACE-M8-D01",
+      "base": "b959a612c1a65830a34c348cf0256ddc698afdfe",
+      "head": "98677ed5a0cc7ee33bb2cc8eae51384c596daf64",
+      "paths": [
+        "app/m8-dispatch/verification.md"
+      ],
+      "integration": "bdc48fd412901addeb031d5fdae37bc33948e675",
+      "checks": {
+        "background-run": "https://github.com/drtforshortaol/drtforshortaol-PACE/pull/6",
+        "regression-review": "https://github.com/drtforshortaol/drtforshortaol-PACE/blob/bdc48fd412901addeb031d5fdae37bc33948e675/app/m8-dispatch/verification.md"
+      }
+    }
+  }
+]

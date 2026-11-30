@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "authority": "provisional",
+  "components": [
+    {
+      "id": "age-ownership-validation",
+      "version": "0.1.0",
+      "description": "Hierarchical module ownership, declared dependencies, and scoped worker grants.",
+      "source": "https://github.com/drtforshortaol/drtforshortaol-PACE/blob/3c7f4869dc77091a3f2df41917ce546b613a8a6b/pace/age.py",
+      "validation": "https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46296213096",
+      "status": "candidate",
+      "compatible_with": [
+        "pace-v0.1"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "rde-review-history",
+      "version": "0.1.0",
+      "description": "Append-only review and correction events that preserve original research evidence.",
+      "source": "https://github.com/drtforshortaol/drtforshortaol-PACE/blob/3c7f4869dc77091a3f2df41917ce546b613a8a6b/pace/rde.py",
+      "validation": "https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46296213096",
+      "status": "candidate",
+      "compatible_with": [
+        "pace-v0.1"
+      ],
+      "dependencies": []
+    }
+  ]
+}
