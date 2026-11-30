@@ -7,7 +7,7 @@ import subprocess
 from contextlib import nullcontext
 from pathlib import Path
 
-from .controller import ROOT, pass_enabled, require, validate
+from .controller import ROOT, cycle, pass_enabled, require, validate
 from .storage import load, task_lock, write_json
 
 CONTRACT_FIELDS = ("id", "worker", "module", "scope", "acceptance")
@@ -199,6 +199,7 @@ def main():
     accept = commands.add_parser("accept")
     accept.add_argument("--integration", required=True, help="Git commit containing the reviewed worker branch")
     accept.add_argument("--checked", action="append", default=[], help="Check evidence as NAME=REFERENCE")
+    accept.add_argument("--advance", action="store_true", help="Run one assignment cycle after a new acceptance")
     for command in (issue, verify, accept):
         command.add_argument("--task", required=True)
     args = parser.parse_args()
@@ -212,13 +213,19 @@ def main():
             task = next((task for task in tasks if task["id"] == args.task), None)
             require(task is not None, "unknown task")
             before = task.copy()
+            pass_path = args.state_dir / "pass.json"
             if args.action == "issue":
-                require(pass_enabled(args.state_dir / "pass.json"), "PASS is off")
+                require(pass_enabled(pass_path), "PASS is off")
                 result = issue_contract(args.repo, task, args.base, args.check)
             elif args.action == "verify":
                 result = verify_branch(args.repo, task)
             else:
                 result = accept_result(args.repo, task, args.integration, args.checked)
+                if args.advance:
+                    advancement = None
+                    if task != before:
+                        advancement = cycle(config, tasks, enabled=pass_enabled(pass_path))
+                    result = {"receipt": result, "cycle": advancement}
             if task != before:
                 validate(config, tasks)
                 write_json(path, tasks)

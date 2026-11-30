@@ -1,4 +1,6 @@
+import json
 import subprocess
+import sys
 import tempfile
 import unittest
 from copy import deepcopy
@@ -117,3 +119,59 @@ class WorkerContractTests(unittest.TestCase):
         self.worker_branch()
         with self.assertRaisesRegex(ValueError, "require acceptance"):
             transition(load(ROOT / "config/project.json"), [self.task], "DEMO-A", "completed", "manual")
+
+    def test_cli_acceptance_advances_one_cycle_under_pass_and_is_safe_to_replay(self):
+        head = self.worker_branch()
+        self.git("switch", "development")
+        self.git("merge", "--no-ff", "-m", "Integrate worker", "workers/DEMO-A")
+        integration = self.git("rev-parse", "HEAD")
+        state = self.repo / "state"
+        state.mkdir()
+        snapshot = state / "tasks.json"
+        pass_path = state / "pass.json"
+        dependent = {
+            "id": "DEMO-B", "worker": None, "preferred_worker": "B", "module": "controller",
+            "scope": "app/demo/", "status": "ready", "priority": 1, "depends_on": [self.task["id"]],
+        }
+        command = [
+            sys.executable, "-m", "pace.workers", "--repo", str(self.repo), "--state-dir", str(state),
+            "accept", "--task", self.task["id"], "--integration", integration,
+        ]
+        checked = ["--checked", "review=synthetic review"]
+        initial = json.dumps([self.task, dependent]).encode("utf-8")
+        snapshot.write_bytes(initial)
+        rejected = subprocess.run(
+            [*command, "--advance"], cwd=ROOT, capture_output=True, text=True, timeout=20,
+        )
+        self.assertEqual(rejected.returncode, 2, rejected.stderr)
+        self.assertIn("provide evidence for every required check", rejected.stderr)
+        self.assertEqual(snapshot.read_bytes(), initial)
+
+        for enabled, advance in ((True, True), (False, True), (True, False)):
+            with self.subTest(enabled=enabled, advance=advance):
+                snapshot.write_bytes(initial)
+                pass_path.write_text(json.dumps({"enabled": enabled}), encoding="utf-8")
+                options = ["--advance"] if advance else []
+                accepted = subprocess.run(
+                    [*command, *checked, *options], cwd=ROOT, capture_output=True, text=True, timeout=20,
+                )
+                self.assertEqual(accepted.returncode, 0, accepted.stderr)
+                result = json.loads(accepted.stdout)
+                receipt = result["receipt"] if advance else result
+                self.assertEqual(receipt["head"], head)
+                completed, followup = load(snapshot)
+                self.assertEqual(completed["worker_result"], receipt)
+                self.assertEqual(completed["status"], "completed")
+                self.assertEqual(followup["status"], "assigned" if enabled and advance else "ready")
+                if advance:
+                    assignments = [{"id": dependent["id"], "worker": "B"}] if enabled else []
+                    self.assertEqual(result["cycle"]["assignments"], assignments)
+
+                saved = snapshot.read_bytes()
+                pass_path.write_text('{"enabled": true}', encoding="utf-8")
+                replay = subprocess.run(
+                    [*command, *checked, "--advance"], cwd=ROOT, capture_output=True, text=True, timeout=20,
+                )
+                self.assertEqual(replay.returncode, 0, replay.stderr)
+                self.assertEqual(json.loads(replay.stdout), {"receipt": receipt, "cycle": None})
+                self.assertEqual(snapshot.read_bytes(), saved)

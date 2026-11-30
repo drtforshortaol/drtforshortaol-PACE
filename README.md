@@ -99,6 +99,13 @@ branch, commit, check references, and completion in the task snapshot.
 Use a local tracking branch when verifying a worker branch fetched from GitHub.
 The Controller records integration and acceptance.
 
+Add `--advance` to `accept` to run one assignment cycle after a new acceptance.
+PACE saves the receipt and any resulting assignments together in `tasks.json`.
+PASS OFF still allows reviewed results to be recorded and pauses assignments.
+A replay returns the saved receipt with a `null` cycle. With `--advance`, the
+response contains `receipt` and `cycle`. The original command returns the
+receipt directly.
+
 ## Development-branch controller runs
 
 A push to the PACE development branch starts a deterministic GitHub Actions

@@ -6,9 +6,9 @@ Updated November 29, 2026. Target branch `main`. Work proceeds on `dev/pace-v0.1
 
 **M8 · Autonomous execution.** The one-time unattended worker result was accepted
 and reverified by the hosted controller. The queue now waits for all declared
-prerequisites to complete with evidence. Next, verify repeatable dispatch from
-the approved queue and progression after worker acceptance using the existing
-PASS boundaries.
+prerequisites to complete with evidence. `accept --advance` can record a reviewed
+worker result and assign the next eligible work in one controller operation.
+The next live check is repeatable background dispatch from the approved queue.
 
 **Reconciled operational progress · about 65%.** Seven of the ten milestone
 checkpoints have landed at their documented scope. M6 and M8 are partial,
@@ -26,7 +26,7 @@ are still undefined. Group C is a post-operational backlog.
 | M5 — RDE and AGE | Validate research exchange and evidence tracking, ownership, and dependency boundaries. | Complete for the current controller. Hierarchical ownership, scoped worker grants, and durable RDE review and correction history passed hosted validation. |
 | M6 — Building Blocks | Verify registry authority and implement discovery, registration, compatibility, and dependency tracking. | In progress. The [provisional PACE registry](../building-blocks/registry.json) supports discovery, registration, exact compatibility targets, and dependency checks. Registry authority and approval remain open. |
 | M7 — Worker coordination | Execute independent worker contracts on isolated branches and validate integration. | Complete for operator-launched workers. Both pilot results passed scope and integration checks, with durable acceptance records. |
-| M8 — Autonomous execution | Verify approved event-driven or scheduled execution, cost controls, and persistent progress between sessions. | In progress. Development-branch pushes run the deterministic controller. The one-time unattended pilot and dependency-aware assignment are verified. Recurring dispatch and automatic acceptance-to-assignment progression remain open. |
+| M8 — Autonomous execution | Verify approved event-driven or scheduled execution, cost controls, and persistent progress between sessions. | In progress. Development-branch pushes run the deterministic controller. The one-time unattended pilot, dependency-aware assignment, and opt-in advancement after reviewed acceptance are verified. Repeatable background dispatch remains open. |
 | M9 — Pilot and release | Validate pilot behavior and recovery, verify the authorized review deployment, obtain release approval, and archive it. | Pending. Dining has a reproducible guest/offline test blocker. Voice Perio Charting is a candidate for reusable simulated QA. |
 
 ## PACE-EE v1.0 roadmap
@@ -39,7 +39,7 @@ test workflows for Group B.
 | Capability | Milestone and verification |
 | --- | --- |
 | B1 Reusable tests | M8 preserves Python, simulated input, and hosted regression checks. M9 adds release and deployment verification. Evaluate Vitest or Playwright when the candidate app's existing stack and risk justify them. |
-| B2 Project state | M8 verifies task dependencies and progression in the existing queue. Hosted acceptance-to-assignment replay remains open. M9 verifies release checkpoints and archive recovery. |
+| B2 Project state | M8 verifies task dependencies, acceptance-to-assignment progression, and replay in isolated queue tests. M9 verifies release checkpoints and archive recovery. |
 | B3 Context retrieval | M8 applies targeted resumption from the current checkpoint, relevant task and accepted decisions. Evaluate a task-specific retrieval view only if repeated reconstruction remains measurable. |
 | B4 PASS commands | M8 preserves existing continue, pause, and status behavior, and evaluates new intents against executor limits. M9 evaluates the release intent against authorized release gates. |
 | B5 Codex evaluation | M8 uses the observed Codex development and Work executions to evaluate capability, permissions, and resource requirements. Keep Python, Git, and hosted verification available independently. |
@@ -165,8 +165,8 @@ results from their pinned Git commits. All 54 local tests passed.
 [Integration commit](https://github.com/drtforshortaol/drtforshortaol-PACE/commit/63e08c888530f7d0318d428608fb1470faad6b7c) ·
 [Accepted tasks](tasks.json)
 
-The one-time run is complete. Recurring dispatch from the queue and automatic
-advancement after worker completion still require an end-to-end test.
+The one-time run is complete. Recurring dispatch from the queue still requires
+a live end-to-end test.
 
 ### Dependency-aware assignment
 
@@ -187,3 +187,18 @@ snapshot, repeated planning produced the same receipt, and the dependent
 assignment persisted after PASS resumed. The tracked queue holds three
 completed tasks. The hosted controller still produces a planning receipt,
 and the recurring worker dispatch remains to be verified.
+
+### Advancement after reviewed acceptance
+
+`pace.workers accept --advance` checks the existing worker contract, integration,
+and review evidence, then applies the existing scheduler under the task lock.
+Acceptance and assignment use one atomic task snapshot. PASS OFF records the
+acceptance while pausing assignment. Replaying the same acceptance returns the
+stored receipt and leaves the queue alone. The existing acceptance command keeps
+its receipt format and behavior.
+
+The local suite passed 61 tests. The new test uses an isolated Git integration
+and synthetic evidence to verify approval requirements, PASS ON and OFF,
+compatibility, and replay. For the live dispatch proof, use a bounded pilot with
+two scoped Work launches, an approved trigger, and retained receipts for both
+runs. Live activation requires owner authorization under the PASS charter.
