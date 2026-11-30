@@ -11,9 +11,9 @@ contract and opened the second trigger draft. The pilot trigger is paused.
 Hosted validation and a fresh-checkout queue recovery exercise both passed.
 See [the recovery evidence](#hosted-validation-and-queue-recovery).
 
-**M9 · Pilot release verification.** The Dining release-check failure was
-reproduced and a test-only correction passed locally. Six deployed files match
-the pinned Dining revision. See [the Dining evidence](#m9-dining-release-verification).
+**M9 · Pilot release verification.** The Dining test-only correction passed
+all five GitHub checks, including Chromium browser smoke. Share Basket device
+acceptance is the next check. See [the Dining evidence](#m9-dining-release-verification).
 
 **Reconciled operational progress · about 65%.** Seven of the ten milestone
 checkpoints have landed at their documented scope. M6 and M8 are partial,
@@ -32,7 +32,7 @@ are still undefined. Group C is a post-operational backlog.
 | M6 — Building Blocks | Verify registry authority and implement discovery, registration, compatibility, and dependency tracking. | In progress. The [provisional PACE registry](../building-blocks/registry.json) supports discovery, registration, exact compatibility targets, and dependency checks. Registry authority and approval remain open. |
 | M7 — Worker coordination | Execute independent worker contracts on isolated branches and validate integration. | Complete for operator-launched workers. Both pilot results passed scope and integration checks, with durable acceptance records. |
 | M8 — Autonomous execution | Verify approved event-driven or scheduled execution, cost controls, and persistent progress between sessions. | Verified for the bounded two-run pilot. Two GitHub events launched isolated Work assignments. The recorded acceptance of the first assigned the second. Ongoing dispatch and controller orchestration outside the pilot remain open. |
-| M9 — Pilot and release | Validate pilot behavior and recovery, verify the authorized review deployment, obtain release approval, and archive it. | In progress. Dining's corrected release checks passed on the pinned revision locally. Hosted browser smoke, Share Basket acceptance, and release approval remain open. Voice Perio Charting is a candidate for reusable simulated QA. |
+| M9 — Pilot and release | Validate pilot behavior and recovery, verify the authorized review deployment, obtain release approval, and archive it. | In progress. Dining's corrected release checks and hosted Chromium smoke passed in draft review. Share Basket device acceptance and release approval remain open. Voice Perio Charting is a candidate for reusable simulated QA. |
 
 ## PACE-EE v1.0 roadmap
 
@@ -309,8 +309,27 @@ the saved patch with `git apply --check --unidiff-zero PATCH` followed by
 The [published Dining site](https://drtforshortaol.github.io/MBA-nearby-dining/)
 returned byte-identical copies of `index.html`, `app.js`, `sw.js`,
 `qr-local.js`, and the two data files `metadata.json` and `eateries.json`
-from the pinned revision. This verifies those deployed files. Browser
-smoke requires a runnable Chromium. The local executable was unavailable,
-and the pinned hosted run skipped browser smoke. The next verification gate
-is a hosted browser run on a Dining review revision containing the patch,
-followed by the pending [Share Basket checks](../app/eatery-tests/share-basket-test-plan.md).
+from the pinned revision. This verifies those deployed files.
+
+### Hosted Dining review
+
+On November 29, 2026, the owner approved applying the patch to a Dining review
+branch and running the hosted browser checks. The Controller opened
+[draft PR #172](https://github.com/drtforshortaol/MBA-nearby-dining/pull/172)
+at review head `b76dfd3c70b18098e92267945a7b16eaf0f8b145` with the four test
+and validation files in the patch. GitHub Actions checked out synthetic merge
+revision `82227bf7d5c8f1fd84c67707eea6f1059a443f5f` against the pinned base.
+
+- [Release smoke](https://github.com/drtforshortaol/MBA-nearby-dining/actions/runs/46347784802)
+  passed JavaScript syntax and the 209-record release check, then executed
+  Chromium 141 at a mobile viewport. The browser passed search, pagination,
+  map zoom and reset, and offline list and map reload.
+- [Guest/offline contract](https://github.com/drtforshortaol/MBA-nearby-dining/actions/runs/46347784783),
+  [hours data regression](https://github.com/drtforshortaol/MBA-nearby-dining/actions/runs/46347784806),
+  [app validation](https://github.com/drtforshortaol/MBA-nearby-dining/actions/runs/46347784795),
+  and [release integrity](https://github.com/drtforshortaol/MBA-nearby-dining/actions/runs/46347784816)
+  passed on the draft.
+
+The next acceptance check is the [Share Basket device plan](../app/eatery-tests/share-basket-test-plan.md).
+QR camera scanning, the native iPhone share sheet, and the full basket
+workflow are still pending. Dining release approval is a separate decision.
