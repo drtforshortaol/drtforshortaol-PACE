@@ -11,9 +11,9 @@ contract and opened the second trigger draft. The pilot trigger is paused.
 Hosted validation and a fresh-checkout queue recovery exercise both passed.
 See [the recovery evidence](#hosted-validation-and-queue-recovery).
 
-**M9 · Pilot release verification.** The Dining test-only correction passed
-all five GitHub checks, including Chromium browser smoke. Share Basket device
-acceptance is the next check. See [the Dining evidence](#m9-dining-release-verification).
+**M9 · Pilot release verification.** All five GitHub checks passed on the
+Dining draft, including Share Basket in Chromium. The iPhone camera and native
+share sheet are the next checks. See [the Dining evidence](#m9-dining-release-verification).
 
 **Reconciled operational progress · about 65%.** Seven of the ten milestone
 checkpoints have landed at their documented scope. M6 and M8 are partial,
@@ -32,7 +32,7 @@ are still undefined. Group C is a post-operational backlog.
 | M6 — Building Blocks | Verify registry authority and implement discovery, registration, compatibility, and dependency tracking. | In progress. The [provisional PACE registry](../building-blocks/registry.json) supports discovery, registration, exact compatibility targets, and dependency checks. Registry authority and approval remain open. |
 | M7 — Worker coordination | Execute independent worker contracts on isolated branches and validate integration. | Complete for operator-launched workers. Both pilot results passed scope and integration checks, with durable acceptance records. |
 | M8 — Autonomous execution | Verify approved event-driven or scheduled execution, cost controls, and persistent progress between sessions. | Verified for the bounded two-run pilot. Two GitHub events launched isolated Work assignments. The recorded acceptance of the first assigned the second. Ongoing dispatch and controller orchestration outside the pilot remain open. |
-| M9 — Pilot and release | Validate pilot behavior and recovery, verify the authorized review deployment, obtain release approval, and archive it. | In progress. Dining's corrected release checks and hosted Chromium smoke passed in draft review. Share Basket device acceptance and release approval remain open. Voice Perio Charting is a candidate for reusable simulated QA. |
+| M9 — Pilot and release | Validate pilot behavior and recovery, verify the authorized review deployment, obtain release approval, and archive it. | In progress. Dining's corrected release checks and Share Basket browser verification passed in draft review. Share Basket iPhone acceptance and release approval remain open. Voice Perio Charting is a candidate for reusable simulated QA. |
 
 ## PACE-EE v1.0 roadmap
 
@@ -330,6 +330,18 @@ revision `82227bf7d5c8f1fd84c67707eea6f1059a443f5f` against the pinned base.
   and [release integrity](https://github.com/drtforshortaol/MBA-nearby-dining/actions/runs/46347784816)
   passed on the draft.
 
-The next acceptance check is the [Share Basket device plan](../app/eatery-tests/share-basket-test-plan.md).
-QR camera scanning, the native iPhone share sheet, and the full basket
-workflow are still pending. Dining release approval is a separate decision.
+### Hosted Share Basket verification
+
+The [Share Basket smoke test](https://github.com/drtforshortaol/MBA-nearby-dining/blob/41975c6b61d32981aeedaba8704e54a6a063841d/scripts/share-basket-smoke.cjs)
+extends the existing hosted browser run in the approved Dining review branch.
+All five checks passed at review head `41975c6b61d32981aeedaba8704e54a6a063841d`.
+The [browser job](https://github.com/drtforshortaol/MBA-nearby-dining/actions/runs/46353496042)
+used merge revision `b8157cbe59bd3ab214b46ce7a2b7adbc5afe85a2` and separate
+Chromium guide and guest profiles on a loopback test origin. It verified the
+ten-item limit, selection order, clipboard link, guest navigation, invalid link,
+offline reload and QR rendering, removal, and reset. The guest opened both the
+original and reduced share links and displayed the corresponding selections.
+
+Owner action is required for the two [iPhone checks](../app/eatery-tests/share-basket-test-plan.md#iphone-acceptance):
+scan the app's QR in Camera and open and dismiss the native share sheet in Safari.
+Dining release approval is a separate decision.

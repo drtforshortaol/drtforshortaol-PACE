@@ -6,7 +6,7 @@ Baseline [b74082f](https://github.com/drtforshortaol/MBA-nearby-dining/tree/b740
 
 ## Setup
 
-Serve the exact baseline on a test origin in a disposable guide browser profile. Use a separate clean guest profile. For camera and native sharing checks, use iPhone Safari and a private test origin reachable by both devices. Confirm the footer shows v3.0.27. Load the guide online first and wait for service-worker control before the offline check. Prepare 11 distinct eateries from unfiltered Explore. Two pinned examples are A Taste of Monterey Wine Market & Bistro (`MBA-DINE-0001`) and Abalonetti Bar & Grill (`MBA-DINE-0101`).
+Serve the exact baseline on a test origin in a disposable guide browser profile. Use a separate clean guest profile. Confirm the footer shows v3.0.27. Load the guide online first and wait for service-worker control before the offline check. Prepare 11 distinct eateries from unfiltered Explore. Two pinned examples are A Taste of Monterey Wine Market & Bistro (`MBA-DINE-0001`) and Abalonetti Bar & Grill (`MBA-DINE-0101`).
 
 ## Manual checks
 
@@ -20,7 +20,28 @@ Serve the exact baseline on a test origin in a disposable guide browser profile.
 | Cached guide | Disconnect only the guide after the cache is ready. Reload, remove a selection, then open **Share with Guest** again. Leave the fresh guest online and scan the new QR. | Guide reloads with **Offline · cached content**, retains the prior basket, and generates a QR for the nine remaining selections. The online guest opens nine suggestions. |
 | Reset | Restore guide connectivity. Go back to the basket, tap **Clear**, and reload. Close both disposable profiles and remove the private preview if it was created for this run. | Guide remains at zero with sharing disabled after reload. A previously copied URL still carries its original selections. |
 
-Keep test links and pasted addresses in the disposable profiles. Leave phone, directions, and sharing destinations unopened. Record the case result, browser, device, and footer version. The manual and device checks above are pending.
+Keep test links and pasted addresses in the disposable profiles. Leave phone, directions, and sharing destinations unopened. Record the case result, browser, device, and footer version.
+
+## Hosted browser results
+
+The [GitHub Chromium run](https://github.com/drtforshortaol/MBA-nearby-dining/actions/runs/46353496042)
+passed empty and toggle states, the ten-item limit, clipboard link matching,
+ordered guest links, hidden guide navigation, malformed links, offline basket
+retention and QR rendering, removal, and reset. Camera decoding and native
+iPhone sharing are device checks.
+
+## iPhone acceptance
+
+Use the [published Dining app v3.0.27](https://drtforshortaol.github.io/MBA-nearby-dining/),
+which PACE verified against the pinned app source.
+
+1. On a second screen, add two eateries, then open **Share Basket** and
+   **Share with Guest**. Scan the QR with the iPhone Camera. Confirm that the
+   guest page shows the same two eateries in the same order.
+2. In iPhone Safari, open the regular Dining link, add an eatery, then tap
+   **Share Basket**, **Share with Guest**, and **iPhone Share Sheet**. Confirm
+   that the iOS sheet opens. Dismiss it and confirm the basket still has the
+   selection. Record each result and the footer version.
 
 ## Baseline checks completed
 
