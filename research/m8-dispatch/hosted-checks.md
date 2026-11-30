@@ -1,0 +1,12 @@
+# PACE-M8-R02 hosted checks
+
+Worker A, RDE. The Stage 1 trigger was [draft PR #5](https://github.com/drtforshortaol/drtforshortaol-PACE/pull/5). Its [pinned queue](https://github.com/drtforshortaol/drtforshortaol-PACE/blob/b54822cc387f2048afd13df7122b6fda7e0c05d2/state/tasks.json) was `b54822cc387f2048afd13df7122b6fda7e0c05d2`. The worker contract base and the two hosted runs' input revision were `0dc22646ea3e6e1306d13eefc559b8ef2faae17e`.
+
+| Hosted run | Observed result |
+| --- | --- |
+| [PACE validation 46326613553](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46326613553) | The development-branch push run completed successfully. The [test job](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46326613553/job/141546766624) logged 61 passing tests and `"valid": true` from `python -m pace.controller validate`. |
+| [PACE controller run 46326613542](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46326613542) | The development-branch push run completed successfully. The [controller job](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46326613542/job/141546766746) logged the pinned input commit, `pass_enabled: true`, `planned_assignment_count: 0`, and `verified_receipt_count: 3`. The read-only workflow's `git diff --exit-code -- config state` check passed, and GitHub recorded the `pace-controller-receipt` artifact (ID `15335664218`). [Pinned workflow](https://github.com/drtforshortaol/drtforshortaol-PACE/blob/0dc22646ea3e6e1306d13eefc559b8ef2faae17e/.github/workflows/controller-run.yml) |
+
+The controller run demonstrates hosted deterministic planning and verification of three previously accepted receipts at that revision. The validation suite included `test_cli_acceptance_advances_one_cycle_under_pass_and_is_safe_to_replay`, which used temporary Git history and synthetic review evidence to exercise dependent assignment with PASS enabled, acceptance without assignment with PASS off, and replay returning the saved receipt with a null cycle and an unchanged snapshot. [Pinned test source](https://github.com/drtforshortaol/drtforshortaol-PACE/blob/0dc22646ea3e6e1306d13eefc559b8ef2faae17e/tests/test_workers.py)
+
+Both runs preceded draft PR #5. Live dispatch still requires evidence tying each draft opening to its contracted worker branch and scoped commit, followed by the controller's verification and acceptance.
