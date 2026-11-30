@@ -157,10 +157,10 @@
     "scope": "app/m8-dispatch/",
     "preferred_worker": "B",
     "worker": "B",
-    "status": "assigned",
+    "status": "completed",
     "priority": 10,
     "acceptance": "Use the accepted research and the existing CLI regression test to document how to independently verify both dispatches in verification.md, with links and pending checks.",
-    "evidence": null,
+    "evidence": "Git integration bdc48fd412901addeb031d5fdae37bc33948e675",
     "depends_on": [
       "PACE-M8-R02"
     ],
@@ -177,6 +177,20 @@
         "background-run",
         "regression-review"
       ]
+    },
+    "worker_result": {
+      "task": "PACE-M8-D01",
+      "branch": "workers/PACE-M8-D01",
+      "base": "b959a612c1a65830a34c348cf0256ddc698afdfe",
+      "head": "98677ed5a0cc7ee33bb2cc8eae51384c596daf64",
+      "paths": [
+        "app/m8-dispatch/verification.md"
+      ],
+      "integration": "bdc48fd412901addeb031d5fdae37bc33948e675",
+      "checks": {
+        "background-run": "https://github.com/drtforshortaol/drtforshortaol-PACE/pull/6",
+        "regression-review": "https://github.com/drtforshortaol/drtforshortaol-PACE/blob/bdc48fd412901addeb031d5fdae37bc33948e675/app/m8-dispatch/verification.md"
+      }
     }
   }
 ]

@@ -4,11 +4,10 @@ Updated November 29, 2026. Target branch `main`. Work proceeds on `dev/pace-v0.1
 
 ## Current checkpoint
 
-**M8 · Autonomous execution.** The one-time unattended worker result was accepted
-and reverified by the hosted controller. The queue now waits for all declared
-prerequisites to complete with evidence. `accept --advance` can record a reviewed
-worker result and assign the next eligible work in one controller operation.
-The next live check is repeatable background dispatch from the approved queue.
+**M8 · Autonomous execution.** The approved two-run GitHub-triggered pilot
+completed. The Controller verified and accepted both isolated results. The
+first acceptance assigned the dependent task. The Controller issued its
+contract and opened the second trigger draft. The pilot trigger is paused.
 
 **Reconciled operational progress · about 65%.** Seven of the ten milestone
 checkpoints have landed at their documented scope. M6 and M8 are partial,
@@ -26,7 +25,7 @@ are still undefined. Group C is a post-operational backlog.
 | M5 — RDE and AGE | Validate research exchange and evidence tracking, ownership, and dependency boundaries. | Complete for the current controller. Hierarchical ownership, scoped worker grants, and durable RDE review and correction history passed hosted validation. |
 | M6 — Building Blocks | Verify registry authority and implement discovery, registration, compatibility, and dependency tracking. | In progress. The [provisional PACE registry](../building-blocks/registry.json) supports discovery, registration, exact compatibility targets, and dependency checks. Registry authority and approval remain open. |
 | M7 — Worker coordination | Execute independent worker contracts on isolated branches and validate integration. | Complete for operator-launched workers. Both pilot results passed scope and integration checks, with durable acceptance records. |
-| M8 — Autonomous execution | Verify approved event-driven or scheduled execution, cost controls, and persistent progress between sessions. | In progress. Development-branch pushes run the deterministic controller. The one-time unattended pilot, dependency-aware assignment, and opt-in advancement after reviewed acceptance are verified. Repeatable background dispatch remains open. |
+| M8 — Autonomous execution | Verify approved event-driven or scheduled execution, cost controls, and persistent progress between sessions. | Verified for the bounded two-run pilot. Two GitHub events launched isolated Work assignments. The recorded acceptance of the first assigned the second. Ongoing dispatch and controller orchestration outside the pilot remain open. |
 | M9 — Pilot and release | Validate pilot behavior and recovery, verify the authorized review deployment, obtain release approval, and archive it. | Pending. Dining has a reproducible guest/offline test blocker. Voice Perio Charting is a candidate for reusable simulated QA. |
 
 ## PACE-EE v1.0 roadmap
@@ -165,8 +164,8 @@ results from their pinned Git commits. All 54 local tests passed.
 [Integration commit](https://github.com/drtforshortaol/drtforshortaol-PACE/commit/63e08c888530f7d0318d428608fb1470faad6b7c) ·
 [Accepted tasks](tasks.json)
 
-The one-time run is complete. Recurring dispatch from the queue still requires
-a live end-to-end test.
+The [two-run pilot](#verified-two-run-dispatch-pilot) extended this result to
+two GitHub-triggered assignments with a persisted dependency between them.
 
 ### Dependency-aware assignment
 
@@ -185,8 +184,8 @@ CLI exercise used a scoped Git integration and recorded acceptance before the
 runner proposed the dependent task. Replaying acceptance preserved the task
 snapshot, repeated planning produced the same receipt, and the dependent
 assignment persisted after PASS resumed. The tracked queue holds three
-completed tasks. The hosted controller still produces a planning receipt,
-and the recurring worker dispatch remains to be verified.
+completed tasks at this checkpoint. The hosted controller produced a planning
+receipt.
 
 ### Advancement after reviewed acceptance
 
@@ -199,6 +198,36 @@ its receipt format and behavior.
 
 The local suite passed 61 tests. The new test uses an isolated Git integration
 and synthetic evidence to verify approval requirements, PASS ON and OFF,
-compatibility, and replay. For the live dispatch proof, use a bounded pilot with
-two scoped Work launches, an approved trigger, and retained receipts for both
-runs. Live activation requires owner authorization under the PASS charter.
+compatibility, and replay.
+
+### Verified two-run dispatch pilot
+
+The owner authorized two background runs on isolated development branches
+using the existing ChatGPT subscription on November 29, 2026. A single Work
+trigger matched two draft PR titles and the verified repository author. Each
+draft opening started one distinct background run. The Controller retained
+both task contracts, the scoped Git history, and the review references in the
+[accepted queue](tasks.json). Times below are Pacific on November 29.
+
+| Task | Trigger and queue | Work execution and worker commit | Accepted integration |
+| --- | --- | --- | --- |
+| PACE-M8-R02 | [Draft #5](https://github.com/drtforshortaol/drtforshortaol-PACE/pull/5) · [Queue `b54822c`](https://github.com/drtforshortaol/drtforshortaol-PACE/blob/b54822cc387f2048afd13df7122b6fda7e0c05d2/state/tasks.json) | `18:15:02–18:16:42` · [Commit `3f4c6db`](https://github.com/drtforshortaol/drtforshortaol-PACE/commit/3f4c6db3c95247e62419b356b896ec89b5d6ee2d) | [`b959a61`](https://github.com/drtforshortaol/drtforshortaol-PACE/commit/b959a612c1a65830a34c348cf0256ddc698afdfe) |
+| PACE-M8-D01 | [Draft #6](https://github.com/drtforshortaol/drtforshortaol-PACE/pull/6) · [Queue `a97058d`](https://github.com/drtforshortaol/drtforshortaol-PACE/blob/a97058df5a842a6ffbfe43e6b508b1ea8b35aa79/state/tasks.json) | `18:18:28–18:20:27` · [Commit `98677ed`](https://github.com/drtforshortaol/drtforshortaol-PACE/commit/98677ed5a0cc7ee33bb2cc8eae51384c596daf64) | [`bdc48fd`](https://github.com/drtforshortaol/drtforshortaol-PACE/commit/bdc48fd412901addeb031d5fdae37bc33948e675) |
+
+The Controller matched each Work result to its draft, pinned queue, worker
+branch, one-file commit, and execution window. The research worker checked
+the pinned hosted evidence. The development worker verified the prerequisite
+and documented the regression checks. After independent review, the first
+`accept --advance` recorded acceptance and assigned D01 in the same snapshot.
+The Controller then issued its contract and opened draft #6. Replaying the
+second acceptance returned its receipt and preserved the queue bytes. The
+trigger was paused after the second run. An independent checkout reverified
+five worker receipts.
+
+The development worker found an intermediate CI failure. The architecture
+test passed the empty `worker` field of a waiting task to the scope check. The
+Controller correctly uses the preferred worker while a task is ready. The
+test now uses the Controller's queue validator. The original failure was
+reproduced on the pinned intermediate revision. The same revision with the
+test correction and the final accepted queue both passed locally.
+[Intermediate CI failure](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46340028639)

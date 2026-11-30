@@ -1,7 +1,7 @@
 import unittest
 
 from pace.age import validate_architecture, validate_task_scope
-from pace.controller import ROOT, load
+from pace.controller import ROOT, load, validate
 
 
 class AgeOwnershipTests(unittest.TestCase):
@@ -10,9 +10,7 @@ class AgeOwnershipTests(unittest.TestCase):
         self.ownership = load(ROOT / "config/ownership.json")
 
     def test_migrated_architecture_keeps_pilot_scopes(self):
-        validate_architecture(self.modules, self.ownership)
-        for task in load(ROOT / "state/tasks.json"):
-            validate_task_scope(task["module"], task["worker"], task["scope"], self.ownership)
+        validate(load(ROOT / "config/project.json"), load(ROOT / "state/tasks.json"))
 
     def test_grants_require_worker_module_and_path_match(self):
         for module, worker, scope in (
