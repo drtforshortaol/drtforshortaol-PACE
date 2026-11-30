@@ -11,9 +11,13 @@ contract and opened the second trigger draft. The pilot trigger is paused.
 Hosted validation and a fresh-checkout queue recovery exercise both passed.
 See [the recovery evidence](#hosted-validation-and-queue-recovery).
 
+**M9 · Pilot release verification.** The Dining release-check failure was
+reproduced and a test-only correction passed locally. Six deployed files match
+the pinned Dining revision. See [the Dining evidence](#m9-dining-release-verification).
+
 **Reconciled operational progress · about 65%.** Seven of the ten milestone
 checkpoints have landed at their documented scope. M6 and M8 are partial,
-and M9 is pending. The estimate remains near 65% because PACE-EE adds core
+and M9 release gates remain open. The estimate remains near 65% because PACE-EE adds core
 verification and resumption work alongside the M8 improvements. Section weights
 are still undefined. Group C is a post-operational backlog.
 
@@ -28,7 +32,7 @@ are still undefined. Group C is a post-operational backlog.
 | M6 — Building Blocks | Verify registry authority and implement discovery, registration, compatibility, and dependency tracking. | In progress. The [provisional PACE registry](../building-blocks/registry.json) supports discovery, registration, exact compatibility targets, and dependency checks. Registry authority and approval remain open. |
 | M7 — Worker coordination | Execute independent worker contracts on isolated branches and validate integration. | Complete for operator-launched workers. Both pilot results passed scope and integration checks, with durable acceptance records. |
 | M8 — Autonomous execution | Verify approved event-driven or scheduled execution, cost controls, and persistent progress between sessions. | Verified for the bounded two-run pilot. Two GitHub events launched isolated Work assignments. The recorded acceptance of the first assigned the second. Ongoing dispatch and controller orchestration outside the pilot remain open. |
-| M9 — Pilot and release | Validate pilot behavior and recovery, verify the authorized review deployment, obtain release approval, and archive it. | Pending. Dining has a reproducible guest/offline test blocker. Voice Perio Charting is a candidate for reusable simulated QA. |
+| M9 — Pilot and release | Validate pilot behavior and recovery, verify the authorized review deployment, obtain release approval, and archive it. | In progress. Dining's corrected release checks passed on the pinned revision locally. Hosted browser smoke, Share Basket acceptance, and release approval remain open. Voice Perio Charting is a candidate for reusable simulated QA. |
 
 ## PACE-EE v1.0 roadmap
 
@@ -268,3 +272,45 @@ resume with `pass-on` and `cycle`. An acceptance replay only returns the saved
 receipt. This recovery exercise replayed recorded events in temporary state.
 The two original dispatches remain the live background evidence. A new live
 dispatch requires a fresh scoped assignment and owner authorization.
+
+## M9 Dining release verification
+
+MBA Nearby Dining v3.0.27 was still at
+[`b74082f`](https://github.com/drtforshortaol/MBA-nearby-dining/tree/b74082f654dd866bedfafe1c6301b150f25515b2)
+on `main`. The [hosted release smoke run](https://github.com/drtforshortaol/MBA-nearby-dining/actions/runs/44682999550)
+stopped before browser execution because the release verifier expected 208
+eateries. The same check failed locally. The source data and release metadata
+both contain 209, a count introduced with
+[v3.0.23](https://github.com/drtforshortaol/MBA-nearby-dining/commit/9355b68).
+The guest/offline test also expected an earlier photo-cache expression.
+
+The [test-only patch](../app/eatery-tests/release-checks-v3.0.27.patch) uses
+the release metadata count in all four affected checks. The guest/offline
+test runs the service worker install handler under Node with a simulated cache
+and checks the assets it requests, including primary and secondary photos.
+In disposable copies, it caught both a record-count mismatch and a worker
+that omitted secondary photos. Development applied the patch in a detached
+checkout. Reapplying it to a clean checkout at the same revision reproduced
+the patch byte for byte. Both copies passed these six checks on Node 24.22.3:
+
+```sh
+node tests/guest-offline-contract.mjs
+node tests/hours-data-regression.mjs
+node scripts/validate.mjs
+node scripts/verify-release.cjs
+node scripts/check-release-integrity.mjs
+node tests/update-contract.mjs
+```
+
+For recovery, use a clean checkout of the pinned Dining revision and apply
+the saved patch with `git apply --check --unidiff-zero PATCH` followed by
+`git apply --unidiff-zero PATCH`, with `PATCH` pointing to the saved file.
+
+The [published Dining site](https://drtforshortaol.github.io/MBA-nearby-dining/)
+returned byte-identical copies of `index.html`, `app.js`, `sw.js`,
+`qr-local.js`, and the two data files `metadata.json` and `eateries.json`
+from the pinned revision. This verifies those deployed files. Browser
+smoke requires a runnable Chromium. The local executable was unavailable,
+and the pinned hosted run skipped browser smoke. The next verification gate
+is a hosted browser run on a Dining review revision containing the patch,
+followed by the pending [Share Basket checks](../app/eatery-tests/share-basket-test-plan.md).

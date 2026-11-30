@@ -1,0 +1,100 @@
+diff --git a/scripts/validate.mjs b/scripts/validate.mjs
+index fe750ce..a491e15 100644
+--- a/scripts/validate.mjs
++++ b/scripts/validate.mjs
+@@ -11 +11,2 @@ const eateries = JSON.parse(fs.readFileSync('data/eateries.json', 'utf8'));
+-assert.equal(eateries.length, 208, 'Expected 208 visitor-eligible eateries');
++const meta = JSON.parse(fs.readFileSync('data/metadata.json', 'utf8'));
++assert.equal(eateries.length, meta.eligibleCount, 'Restaurant count differs from release metadata');
+diff --git a/scripts/verify-release.cjs b/scripts/verify-release.cjs
+index 7caf16a..c9266bc 100644
+--- a/scripts/verify-release.cjs
++++ b/scripts/verify-release.cjs
+@@ -9 +9,2 @@ const data=JSON.parse(read('data/eateries.json'));
+-assert.equal(data.length,208,'Expected 208 visitor-eligible eateries');
++const meta=JSON.parse(read('data/metadata.json'));
++assert.equal(data.length,meta.eligibleCount,'Restaurant count differs from release metadata');
+@@ -35 +35,0 @@ assert(html.includes('app.js')&&html.includes('style.css'),'Missing app entrypoi
+-const meta=JSON.parse(read('data/metadata.json'));
+@@ -42 +41,0 @@ assert.equal(html.match(/Eatery App <b>v([^<]+)<\/b>/)?.[1],appVersion,'Visible
+-assert.equal(meta.eligibleCount,data.length,'Database eligible count differs from records');
+diff --git a/tests/guest-offline-contract.mjs b/tests/guest-offline-contract.mjs
+index 1171ff5..ad7e671 100644
+--- a/tests/guest-offline-contract.mjs
++++ b/tests/guest-offline-contract.mjs
+@@ -3,0 +4 @@ import {readFileSync} from 'node:fs';
++import {runInNewContext} from 'node:vm';
+@@ -8 +9 @@ const meta=JSON.parse(read('data/metadata.json'));
+-assert.equal(data.length,208,'Restaurant count changed');
++assert.equal(data.length,meta.eligibleCount,'Restaurant count differs from release metadata');
+@@ -19,5 +20,54 @@ assert.match(css,/\[hidden\]\s*\{\s*display\s*:\s*none\s*!important\s*\}/,'Hidde
+-for(const asset of ['./index.html','./style.css','./app.js','./qr-local.js','./data/eateries.json','./data/metadata.json','./data/roads.json'])assert(sw.includes("'"+asset+"'"),'Offline core asset missing: '+asset);
+-assert(sw.includes('cache.addAll(CORE)'),'Offline precache missing');
+-assert(sw.includes('data.filter(r=>r.photo)'),'Restaurant photo caching missing');
+-assert(sw.includes('mba-eatery-v'+meta.appVersion),'Offline cache version mismatch');
+-console.log('PASS: guest navigation guards, 208 records, and offline asset contract');
++
++const coreAssets = [];
++const cachedPhotos = [];
++const fixtures = [
++  {photo: 'photos/primary.jpg', photoSecondary: 'photos/secondary.jpg'},
++  {photoSecondary: 'photos/secondary-only.jpg'},
++  {},
++];
++const cache = {
++  async addAll(requests) {
++    for (const request of requests) coreAssets.push(request.url);
++  },
++  async match(url) {
++    assert.equal(url, './data/eateries.json', 'Offline photos must use the precached eatery data');
++    return {json: async () => fixtures};
++  },
++  async add(url) {
++    cachedPhotos.push(url);
++  },
++};
++
++let install;
++runInNewContext(sw, {
++  Request: class {
++    constructor(url) {
++      this.url = url;
++    }
++  },
++  self: {
++    addEventListener(event, listener) {
++      if (event === 'install') install = listener;
++    },
++  },
++  caches: {
++    async open(name) {
++      assert.equal(name, 'mba-eatery-v' + meta.appVersion, 'Offline cache version mismatch');
++      return cache;
++    },
++  },
++});
++assert.equal(typeof install, 'function', 'Service worker installation handler missing');
++let precache;
++install({waitUntil(work) { precache = work; }});
++assert(precache, 'Install must wait for offline precaching');
++await precache;
++for(const asset of ['./index.html','./style.css','./app.js','./qr-local.js','./data/eateries.json','./data/metadata.json','./data/roads.json']) {
++  assert(coreAssets.includes(asset), 'Offline core asset missing: ' + asset);
++}
++assert.deepEqual(cachedPhotos.sort(), [
++  './photos/primary.jpg',
++  './photos/secondary-only.jpg',
++  './photos/secondary.jpg',
++], 'Offline cache must include primary and secondary photos');
++console.log('PASS: guest navigation guards, ' + data.length + ' records, and offline asset contract');
+diff --git a/tests/hours-data-regression.mjs b/tests/hours-data-regression.mjs
+index d094f80..59a6fb5 100644
+--- a/tests/hours-data-regression.mjs
++++ b/tests/hours-data-regression.mjs
+@@ -5 +5,2 @@ const eateries=JSON.parse(readFileSync(new URL('../data/eateries.json',import.me
+-assert.equal(eateries.length,208,'Expected 208 restaurant records');
++const meta=JSON.parse(readFileSync(new URL('../data/metadata.json',import.meta.url),'utf8'));
++assert.equal(eateries.length,meta.eligibleCount,'Restaurant count differs from release metadata');
+@@ -19 +20 @@ for(const id of ids){
+-console.log('PASS: 208 unique eateries, coordinates complete, 7 uncertain hours safely labeled');
++console.log('PASS: '+eateries.length+' unique eateries, coordinates complete, 7 uncertain hours safely labeled');
