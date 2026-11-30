@@ -8,6 +8,8 @@ Updated November 29, 2026. Target branch `main`. Work proceeds on `dev/pace-v0.1
 completed. The Controller verified and accepted both isolated results. The
 first acceptance assigned the dependent task. The Controller issued its
 contract and opened the second trigger draft. The pilot trigger is paused.
+Hosted validation and a fresh-checkout queue recovery exercise both passed.
+See [the recovery evidence](#hosted-validation-and-queue-recovery).
 
 **Reconciled operational progress · about 65%.** Seven of the ten milestone
 checkpoints have landed at their documented scope. M6 and M8 are partial,
@@ -231,3 +233,38 @@ test now uses the Controller's queue validator. The original failure was
 reproduced on the pinned intermediate revision. The same revision with the
 test correction and the final accepted queue both passed locally.
 [Intermediate CI failure](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46340028639)
+
+### Hosted validation and queue recovery
+
+At accepted queue revision `06c22527f1d7e5046a8837042300616a0623aa45`,
+[GitHub validation](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46340601332)
+passed all 61 tests and controller validation. The
+[hosted controller run](https://github.com/drtforshortaol/drtforshortaol-PACE/actions/runs/46340601310)
+reverified five receipts, proposed zero new assignments, and uploaded
+`pace-controller-receipt` (artifact `15341872273`). A fresh full-history GitHub
+checkout reproduced the receipt SHA-256 recorded in the hosted job log,
+`06d3c0b8bc6dd323ef91c0f6ac70222e241dfcf249971b927c4c3b57c339a9e9`.
+The receipt identifies the accepted task snapshot by SHA-256
+`d7837280d87b880aeb1a538ba51d615dae771678f3105876cea28d72f51e3c78`.
+
+The recovery exercise used temporary copies of the two pinned queue snapshots,
+the published worker refs, and the original review references. Separate CLI
+invocations reconstructed these checkpoints from GitHub:
+
+- Accepting R02 with `--advance` under PASS ON assigned D01. Issuing D01's
+  recorded contract then reproduced the draft #6 queue byte for byte.
+- Under PASS OFF, R02 acceptance persisted and D01 stayed ready. After
+  `pass-on`, replaying the same acceptance returned its saved receipt and left
+  the queue unchanged. A new `cycle` assigned D01. Issuing its contract again
+  reproduced the draft #6 queue byte for byte.
+- Accepting D01 at its integration revision reproduced the final published
+  queue byte for byte. Replaying that acceptance preserved the queue.
+
+At resumption, read the current committed queue and PASS mode first. For an
+assigned task with a published worker result, fetch its contracted worker
+branch and verify the tip against the reported full commit ID before accepting
+the reviewed integration. If a prerequisite was accepted while PASS was off,
+resume with `pass-on` and `cycle`. An acceptance replay only returns the saved
+receipt. This recovery exercise replayed recorded events in temporary state.
+The two original dispatches remain the live background evidence. A new live
+dispatch requires a fresh scoped assignment and owner authorization.
