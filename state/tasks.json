@@ -111,5 +111,44 @@
         "source-review": "https://github.com/drtforshortaol/drtforshortaol-PACE/blob/63e08c888530f7d0318d428608fb1470faad6b7c/research/m8-worker/runner-observation.md"
       }
     }
+  },
+  {
+    "id": "PACE-M8-R02",
+    "module": "rde",
+    "scope": "research/m8-dispatch/",
+    "preferred_worker": "A",
+    "worker": "A",
+    "status": "assigned",
+    "priority": 10,
+    "acceptance": "Record the pinned GitHub Actions validation and controller observations for the bounded dispatch pilot in hosted-checks.md, with references and evidence limits.",
+    "evidence": null,
+    "worker_contract": {
+      "version": "1.0",
+      "id": "PACE-M8-R02",
+      "worker": "A",
+      "module": "rde",
+      "scope": "research/m8-dispatch/",
+      "acceptance": "Record the pinned GitHub Actions validation and controller observations for the bounded dispatch pilot in hosted-checks.md, with references and evidence limits.",
+      "branch": "workers/PACE-M8-R02",
+      "base": "0dc22646ea3e6e1306d13eefc559b8ef2faae17e",
+      "required_checks": [
+        "background-run",
+        "source-review"
+      ]
+    }
+  },
+  {
+    "id": "PACE-M8-D01",
+    "module": "controller",
+    "scope": "app/m8-dispatch/",
+    "preferred_worker": "B",
+    "worker": null,
+    "status": "ready",
+    "priority": 10,
+    "acceptance": "Use the accepted research and the existing CLI regression test to document how to independently verify both dispatches in verification.md, with links and pending checks.",
+    "evidence": null,
+    "depends_on": [
+      "PACE-M8-R02"
+    ]
   }
 ]
